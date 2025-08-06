@@ -13,7 +13,7 @@ const emailSchema = z
 // Common password validation
 const passwordSchema = z
   .string()
-  .min(8, "Password must be at least 8 characters long")
+  .min(6, "Password must be at least 6 characters long")
   .max(128, "Password must be less than 128 characters")
   .regex(
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/,

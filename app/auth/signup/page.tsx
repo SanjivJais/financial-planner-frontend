@@ -187,7 +187,7 @@ const Login = () => {
                     disabled={isLoading}
                     className="h-10 bg-[#C49D28] px-10 hover:bg-financial-gold-hover text-black text-base transition-colors"
                   >
-                    {isLoading ? "Signing..." : "Sign In"}
+                    {isLoading ? "Signing up..." : "Sign Up"}
                   </Button>
 
                   <div className="pt-4">

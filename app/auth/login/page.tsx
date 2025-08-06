@@ -157,7 +157,7 @@ const Login = () => {
                       <Input
                         id="password"
                         type={showPassword ? "text" : "password"}
-                        placeholder="Create password"
+                        placeholder="Your password"
                         name="password"
                         value={formData.password}
                         onChange={handleInputChange}
