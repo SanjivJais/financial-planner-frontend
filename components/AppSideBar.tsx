@@ -22,12 +22,12 @@ const navigationItems = [
   },
   {
     title: "All Plans",
-    url: "/dashboard/plans",
+    url: "/plans",
     icon: FileText,
   },
   {
     title: "Settings",
-    url: "/dashboard/settings",
+    url: "/settings",
     icon: Settings,
   },
 ];
