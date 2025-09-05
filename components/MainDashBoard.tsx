@@ -85,7 +85,7 @@ function MainDashBoard() {
             </h1>
           </div>
           <Button 
-            className="bg-primary hover:bg-primary/90"
+            className="bg-green-600 hover:bg-primary/90"
             onClick={() => setIsCreatePlanOpen(true)}
           >
             <Plus className="h-4 w-4 mr-2" />
