@@ -2,8 +2,19 @@
 import AppSidebar from "@/components/AppSideBar"
 import MainDashBoard from "@/components/MainDashBoard"
 import { SidebarProvider } from "@/components/ui/sidebar"
+import { useRouter } from "next/navigation"
+import { useEffect } from "react"
 
 const Dashboard = () => {
+  const router = useRouter()
+  useEffect(() => {
+    const token = localStorage.getItem("token")
+    if (!token) {
+      // Redirect to login if no token is found
+      router.push("/auth/login")
+    }
+  })
+
   return (
     <SidebarProvider>
       <AppSidebar />
