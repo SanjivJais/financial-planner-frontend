@@ -24,6 +24,7 @@ import {
   BarChart3,
   Shield,
   Zap,
+  ArrowRight,
 } from "lucide-react"
 import { toast } from "react-toastify"
 import api from "@/lib/axios"
@@ -228,17 +229,17 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
   }
 
   const renderStep1 = () => (
-    <div className="space-y-6">
+    <div>
       <div className="text-center space-y-2">
         <div className="text-sm font-medium text-muted-foreground">
           Step 1/3
         </div>
-        <h3 className="text-xl font-semibold">
+        <h3 className="text-2xl font-semibold">
           What are your financial dreams?
         </h3>
-        <p className="text-sm text-muted-foreground">
-          Define your goals with target amounts and timelines for better
-          planning.
+        <p className="text-sm text-muted-foreground mb-3">
+          Add your most important long-term goals. We'll start with your
+          retirement.
         </p>
       </div>
 
@@ -247,7 +248,7 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
           {goals.map((goal, index) => (
             <div
               key={index}
-              className="space-y-4 p-4 border rounded-lg relative"
+              className="space-y-4 p-4 border bg-[#F6F6F6] rounded-lg relative"
             >
               {goals.length > 1 && (
                 <Button
@@ -273,6 +274,7 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
                     id={`goal-name-${index}`}
                     placeholder="e.g., House Purchase"
                     value={goal.name}
+                    className="bg-white"
                     onChange={(e) => updateGoal(index, "name", e.target.value)}
                   />
                 </div>
@@ -290,6 +292,7 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
                       id={`target-amount-${index}`}
                       placeholder="e.g., 5,00,000"
                       value={goal.targetAmount}
+                      className="bg-white"
                       onChange={(e) =>
                         updateGoal(index, "targetAmount", e.target.value)
                       }
@@ -308,6 +311,7 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
                       id={`target-year-${index}`}
                       placeholder="e.g., 2030"
                       value={goal.targetYear}
+                      className="bg-white"
                       onChange={(e) =>
                         updateGoal(index, "targetYear", e.target.value)
                       }
@@ -321,7 +325,7 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
           <Button
             variant="outline"
             onClick={addGoal}
-            className="w-full border-dashed"
+            className="w-full bg-[#FAFAFA] border-dashed"
           >
             <Plus className="h-4 w-4 mr-2" />
             Add Another Goal
@@ -329,9 +333,13 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
         </CardContent>
       </Card>
 
-      <div className="flex justify-end">
-        <Button onClick={handleNext} className="px-8">
+      <div className="flex justify-center mt-4">
+        <Button
+          onClick={handleNext}
+          className="flex items-center hover:bg-yellow-700 px-8 bg-yellow-600 text-black"
+        >
           Next Step
+          <ArrowRight className="h-4 w-2 mr-2" />
         </Button>
       </div>
     </div>
@@ -343,13 +351,16 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
         <div className="text-sm font-medium text-muted-foreground">
           Step 2/3
         </div>
-        <h3 className="text-xl font-semibold">Financial Information</h3>
+        <h3 className="text-2xl font-semibold">
+          What's your current financial status?
+        </h3>
         <p className="text-sm text-muted-foreground">
-          Tell us about your current savings and investment capacity.
+          Your current financial status helps us create a more accurate
+          projection.
         </p>
       </div>
 
-      <Card>
+      <Card className="bg-[#F6F6F6]">
         <CardContent className="p-6 space-y-6">
           <div className="space-y-2">
             <Label
@@ -357,12 +368,13 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
               className="flex items-center gap-2"
             >
               <Wallet className="h-4 w-4 text-blue-600" />
-              Total Current Savings (NPR)
+              Total Current Savings & Investments (NPR)
             </Label>
             <Input
               id="current-savings"
               placeholder="e.g., 2,00,000"
               value={financialData.currentSavings}
+              className="bg-white"
               onChange={(e) =>
                 updateFinancialData("currentSavings", e.target.value)
               }
@@ -375,12 +387,13 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
               className="flex items-center gap-2"
             >
               <TrendingUp className="h-4 w-4 text-green-600" />
-              Monthly Investment (NPR)
+              Monthly amount for New Investment (NPR)
             </Label>
             <Input
               id="monthly-investment"
               placeholder="e.g., 15,000"
               value={financialData.monthlyInvestment}
+              className="bg-white"
               onChange={(e) =>
                 updateFinancialData("monthlyInvestment", e.target.value)
               }
@@ -393,12 +406,13 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
               className="flex items-center gap-2"
             >
               <BarChart3 className="h-4 w-4 text-orange-500" />
-              Expected Annual Increase (%)
+              Expected Annual Increase in Savings (%)
             </Label>
             <Input
               id="annual-increase"
               placeholder="e.g., 10"
               value={financialData.expectedAnnualIncrease}
+              className="bg-white"
               onChange={(e) =>
                 updateFinancialData("expectedAnnualIncrease", e.target.value)
               }
@@ -407,13 +421,21 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
         </CardContent>
       </Card>
 
-      <div className="flex justify-between">
-        <Button variant="outline" onClick={handleBack}>
+      <div className="flex justify-center gap-6">
+        <Button
+          variant="secondary"
+          className="bg-[#F6F6F6] border"
+          onClick={handleBack}
+        >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back
         </Button>
-        <Button onClick={handleNext} className="px-8">
+        <Button
+          onClick={handleNext}
+          className="px-8 bg-yellow-600 hover:bg-yellow-700 text-black"
+        >
           Next Step
+          <ArrowRight className="h-4 w-4 ml-2" />
         </Button>
       </div>
     </div>
@@ -425,21 +447,30 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
         <div className="text-sm font-medium text-muted-foreground">
           Step 3/3
         </div>
-        <h3 className="text-xl font-semibold">Risk Profile</h3>
+        <h3 className="text-2xl font-semibold">
+          What's your investment style?
+        </h3>
         <p className="text-sm text-muted-foreground">
-          Choose your investment strategy based on your risk tolerance.
+          Distribute protons of your total investment into specific risk
+          profiles.
         </p>
       </div>
 
-      <Card>
-        <CardContent className="p-6 space-y-6">
-          <div className="space-y-8">
+      <div className="space-y-4">
+        {/* Conservative Card */}
+        <Card>
+          <CardContent className="p-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <Label className="flex items-center gap-2">
-                  <Shield className="h-4 w-4 text-blue-500" />
-                  Conservative
-                </Label>
+                <div className="space-y-1">
+                  <Label className="flex items-center gap-2">
+                    <Shield className="h-4 w-4 text-blue-500" />
+                    Conservative
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Priotize safety of capital, accepting lower potential returns for lower risk.
+                  </p>
+                </div>
                 <span className="text-sm font-medium">
                   {riskProfile.conservative}%
                 </span>
@@ -456,26 +487,30 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
                   className="w-full"
                   style={
                     {
-                      "--slider-thumb-color": "#C49D28",
-                      "--slider-track-color": "#C49D28",
+                      "--slider-thumb-color": "#EAB308",
+                      "--slider-track-color": "#EAB308",
                     } as React.CSSProperties
                   }
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
-                Low risk, steady returns with capital preservation focus.
-              </p>
             </div>
+          </CardContent>
+        </Card>
 
+        {/* Moderate Card */}
+        <Card>
+          <CardContent className="p-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <Label className="flex items-center gap-2">
-                  <TrendingUp
-                    className="h-4 w-4"
-                    style={{ color: "#C49D28" }}
-                  />
-                  Moderate
-                </Label>
+                <div className="space-y-1">
+                  <Label className="flex items-center gap-2">
+                    <TrendingUp className="h-4 w-4 text-yellow-500" />
+                    Moderate
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Seed a balance of safety and growth, comfortable with medium risk and returns.
+                  </p>
+                </div>
                 <span className="text-sm font-medium">
                   {riskProfile.moderate}%
                 </span>
@@ -492,24 +527,30 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
                   className="w-full"
                   style={
                     {
-                      "--slider-thumb-color": "#C49D28",
-                      "--slider-track-color": "#C49D28",
+                      "--slider-thumb-color": "#EAB308",
+                      "--slider-track-color": "#EAB308",
                     } as React.CSSProperties
                   }
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
-                Balanced approach with moderate risk for better growth
-                potential.
-              </p>
             </div>
+          </CardContent>
+        </Card>
 
+        {/* Aggressive Card */}
+        <Card>
+          <CardContent className="p-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <Label className="flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-red-500" />
-                  Aggressive
-                </Label>
+                <div className="space-y-1">
+                  <Label className="flex items-center gap-2">
+                    <Zap className="h-4 w-4 text-red-500" />
+                    Aggressive
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    Aim for higher long-term growth, accepting significant market fluctuations.
+                  </p>
+                </div>
                 <span className="text-sm font-medium">
                   {riskProfile.aggressive}%
                 </span>
@@ -526,19 +567,17 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
                   className="w-full"
                   style={
                     {
-                      "--slider-thumb-color": "#C49D28",
-                      "--slider-track-color": "#C49D28",
+                      "--slider-thumb-color": "#EAB308",
+                      "--slider-track-color": "#EAB308",
                     } as React.CSSProperties
                   }
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
-                High risk, high reward with maximum growth potential.
-              </p>
             </div>
-          </div>
+          </CardContent>
+        </Card>
 
-          <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+        {/* Total Card */}
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium">Total:</span>
               <span
@@ -554,22 +593,21 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
                 Total must less or equal 100% to create forecast
               </p>
             )}
-          </div>
-        </CardContent>
-      </Card>
+        
+      </div>
 
-      <div className="flex justify-between">
-        <Button variant="outline" onClick={handleBack}>
+      <div className="flex justify-center gap-6">
+        <Button variant="outline" className="bg-[#F6F6F6]" onClick={handleBack}>
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back
         </Button>
         <Button
           onClick={handleForecast}
           disabled={isLoading || !isValidRiskProfile()}
-          className="px-8 bg-primary hover:bg-primary/90"
+          className="px-8 bg-yellow-600 text-black hover:bg-yellow-700"
         >
           <BarChart3 className="h-4 w-4 mr-2" />
-          {isLoading ? "Creating Plan..." : "Create Forecast"}
+          {isLoading ? "Creating Plan..." : "Forecast My Financial Future"}
         </Button>
       </div>
     </div>
@@ -579,8 +617,9 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white">
         <DialogHeader>
-          <DialogTitle className="text-center text-2xl font-semibold">
+          <DialogTitle className="text-xl font-semibold">
             Create a Plan
+            <div className="border mt-2"></div>
           </DialogTitle>
         </DialogHeader>
 

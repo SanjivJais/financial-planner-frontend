@@ -76,7 +76,7 @@ function MainDashBoard() {
   return (
     <div className="flex flex-col h-full">
       {/* Sticky Header */}
-      <div className="sticky top-0 z-10 bg-white border-b border-gray-200 pb-4 mb-6">
+      <div className="sticky top-0 z-10 bg-white border-gray-200 pb-4 mb-6">
         {/* Dashboard Header */}
         <div className="flex py-2 items-center justify-between mb-2">
           <div>
@@ -84,14 +84,15 @@ function MainDashBoard() {
               Dashboard
             </h1>
           </div>
-          <Button 
-            className="bg-primary hover:bg-primary/90"
+          <Button
+            className="bg-yellow-500 text-black hover:bg-yellow-700"
             onClick={() => setIsCreatePlanOpen(true)}
           >
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus className="h-4 w-4" />
             New Plan
           </Button>
         </div>
+        <div className="border"></div>
 
         {/* Plan Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -99,12 +100,15 @@ function MainDashBoard() {
             <h2 className="text-xl font-medium text-foreground">
               Sanjiv&apos;s long term plan
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Active Plan • Created on July 20, 2024
-            </p>
+            <span className="text-sm text-muted-foreground border rounded-md px-2 bg-[#F6F6F6]">
+              Active Plan
+            </span>
+            <span className="text-sm mx-2 text-muted-foreground border rounded-md px-2 bg-[#F6F6F6]">
+              Created on July 22, 2024
+            </span>
           </div>
           <Select defaultValue="scenario1">
-            <SelectTrigger className="w-full sm:w-48">
+            <SelectTrigger className="w-full sm:w-48 bg-[#F6F6F6]">
               <SelectValue placeholder="Select scenario" />
             </SelectTrigger>
             <SelectContent>
@@ -176,7 +180,7 @@ function MainDashBoard() {
                 {goals.map((goal, index) => (
                   <Card
                     key={index}
-                    className="border border-gray-200 shadow-sm"
+                    className="border-dashed shadow-sm bg-[#F6F6F699]"
                   >
                     <CardContent className="p-4">
                       <div className="space-y-3">
@@ -215,22 +219,19 @@ function MainDashBoard() {
               </div>
 
               {/* Overall Success Rate */}
-              <Card className="border-2 border-primary/20 bg-primary/5">
-                <CardContent className="p-4">
-                  <div className="flex justify-between items-center">
-                    <span className="font-medium text-foreground">
-                      Probability of success of all goals:
-                    </span>
-                    <span className="font-bold text-lg text-primary">
-                      61.58%
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
+
+              <div className="flex justify-between items-center">
+                <span className="font-medium text-foreground">
+                  Probability of success of all goals:
+                </span>
+                <span className="font-bold text-lg text-primary">61.58%</span>
+              </div>
+
+              <div className="border border-dashed"></div>
 
               {/* Note */}
-              <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-lg">
-                Note: For trajectories where specific goals are met, it is
+              <div className="text-xs text-[#382B04] bg-[#B1880B12] border border-[#B1880B] p-3 rounded-lg">
+                <span className="font-semibold">Note</span>: For trajectories where specific goals are met, it is
                 considered that the corresponding amount is withdrawn.
                 Therefore, the above goals and their success probabilities are
                 dependent on their predecessors.
