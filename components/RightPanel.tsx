@@ -13,7 +13,7 @@ export default function RightPanel() {
   return (
     <div className="space-y-6">
       {/* Projected Wealth */}
-      <Card>
+      <Card className="bg-[#F6F6F6]">
         <CardHeader>
           <CardTitle className="text-lg">
             Projected Wealth at Retirement
@@ -22,7 +22,7 @@ export default function RightPanel() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <div className="text-3xl font-bold text-primary">NPR 2.56 Cr</div>
+            <div className="text-3xl font-bold text-primary"><span className="text-yellow-600">NPR 2.56 Cr</span></div>
             <p className="text-sm text-muted-foreground">Median Outcome</p>
           </div>
 
@@ -40,7 +40,7 @@ export default function RightPanel() {
       </Card>
 
       {/* Scenario Parameters */}
-      <Card>
+      <Card className="bg-[#F6F6F6]">
         <CardHeader>
           <CardTitle className="text-lg">Scenario parameters</CardTitle>
         </CardHeader>
@@ -100,7 +100,7 @@ export default function RightPanel() {
           </div>
 
           <Button
-            className="w-full bg-black text-white hover:bg-gray-600 mt-6"
+            className="w-full bg-[#382B04] text-white hover:bg-gray-600 mt-6"
             onClick={handleRunAnalysis}
           >
             Run What-If Analysis
