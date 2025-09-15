@@ -51,9 +51,16 @@ interface RiskProfile {
 interface CreatePlanDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  isEdit?: boolean
+  getPlans?: (() => void | Promise<void> | undefined) | undefined
 }
 
-const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
+const CreatePlanDialog = ({
+  open,
+  onOpenChange,
+  isEdit,
+  getPlans,
+}: CreatePlanDialogProps) => {
   const [currentStep, setCurrentStep] = useState(1)
   const [isLoading, setIsLoading] = useState(false)
   const [goals, setGoals] = useState<Goal[]>([
@@ -198,7 +205,6 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
       }
       return
     }
-
     try {
       const response = await api.post("api/Plans/create", formattedData)
       console.log(response)
@@ -225,6 +231,9 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
       })
       setRiskProfile({ conservative: 30, moderate: 50, aggressive: 20 })
       setIsLoading(false)
+      if (isEdit && typeof getPlans === "function") {
+        getPlans()
+      }
     }
   }
 
@@ -468,7 +477,8 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
                     Conservative
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Priotize safety of capital, accepting lower potential returns for lower risk.
+                    Priotize safety of capital, accepting lower potential
+                    returns for lower risk.
                   </p>
                 </div>
                 <span className="text-sm font-medium">
@@ -508,7 +518,8 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
                     Moderate
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Seed a balance of safety and growth, comfortable with medium risk and returns.
+                    Seed a balance of safety and growth, comfortable with medium
+                    risk and returns.
                   </p>
                 </div>
                 <span className="text-sm font-medium">
@@ -548,7 +559,8 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
                     Aggressive
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Aim for higher long-term growth, accepting significant market fluctuations.
+                    Aim for higher long-term growth, accepting significant
+                    market fluctuations.
                   </p>
                 </div>
                 <span className="text-sm font-medium">
@@ -578,22 +590,21 @@ const CreatePlanDialog = ({ open, onOpenChange }: CreatePlanDialogProps) => {
         </Card>
 
         {/* Total Card */}
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Total:</span>
-              <span
-                className={`text-sm font-bold ${
-                  isValidRiskProfile() ? "text-green-600" : "text-red-600"
-                }`}
-              >
-                {getTotalPercentage()}%
-              </span>
-            </div>
-            {!isValidRiskProfile() && (
-              <p className="text-xs text-red-600 mt-1">
-                Total must less or equal 100% to create forecast
-              </p>
-            )}
-        
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium">Total:</span>
+          <span
+            className={`text-sm font-bold ${
+              isValidRiskProfile() ? "text-green-600" : "text-red-600"
+            }`}
+          >
+            {getTotalPercentage()}%
+          </span>
+        </div>
+        {!isValidRiskProfile() && (
+          <p className="text-xs text-red-600 mt-1">
+            Total must less or equal 100% to create forecast
+          </p>
+        )}
       </div>
 
       <div className="flex justify-center gap-6">
