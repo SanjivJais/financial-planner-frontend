@@ -5,7 +5,7 @@ import { SidebarProvider } from "@/components/ui/sidebar"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
 
-const Dashboard = () => {
+const PlanPage = () => {
   const router = useRouter()
   useEffect(() => {
     const token = localStorage.getItem("token")
@@ -29,4 +29,4 @@ const Dashboard = () => {
   )
 }
 
-export default Dashboard
+export default PlanPage
