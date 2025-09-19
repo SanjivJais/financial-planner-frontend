@@ -4,12 +4,37 @@ import { Badge } from "@/components/ui/badge"
 import WhatIfSheet from "./WhatIfSheet"
 import { useState } from "react"
 
-export default function RightPanel() {
+export default function RightPanel({ planData, scenarioIndex = 0 }: any) {
   const [isSheetOpen, setIsSheetOpen] = useState(false)
 
   const handleRunAnalysis = () => {
     setIsSheetOpen(true)
   }
+
+  const currentScenario = planData?.scenarios?.[scenarioIndex]
+  const scenarioParams = currentScenario?.scenarioParameters
+
+  // Calculate median outcome at the last year
+  const medianPath = currentScenario?.scenarioResult?.percentilePath?.median
+  const lastYearMedian = medianPath?.[medianPath.length - 1]?.value || 0
+
+  // Calculate 5th and 95th percentile range
+  const fifthPercentilePath = currentScenario?.scenarioResult?.percentilePath?.fifthPercentile
+  const ninetyFifthPercentilePath = currentScenario?.scenarioResult?.percentilePath?.ninetyFifthPercentile
+  const lastYear5th = fifthPercentilePath?.[fifthPercentilePath.length - 1]?.value || 0
+  const lastYear95th = ninetyFifthPercentilePath?.[ninetyFifthPercentilePath.length - 1]?.value || 0
+
+  const formatCurrency = (value: any) => {
+    // Handle very large numbers and scientific notation properly
+    if (value >= 1e15) return `NPR ${(value / 1e15).toFixed(1)} Quadrillion`
+    if (value >= 1e12) return `NPR ${(value / 1e12).toFixed(1)} Trillion`
+    if (value >= 1e9) return `NPR ${(value / 1e9).toFixed(1)} Billion`
+    if (value >= 1e7) return `NPR ${(value / 1e7).toFixed(1)} Crore`
+    if (value >= 1e5) return `NPR ${(value / 1e5).toFixed(1)} Lakh`
+    if (value >= 1e3) return `NPR ${(value / 1e3).toFixed(0)}K`
+    return `NPR ${Math.round(value).toLocaleString()}`
+  }
+
   return (
     <div className="space-y-6">
       {/* Projected Wealth */}
@@ -18,11 +43,15 @@ export default function RightPanel() {
           <CardTitle className="text-lg">
             Projected Wealth at Retirement
           </CardTitle>
-          <p className="text-sm text-muted-foreground">Age 65</p>
+          <p className="text-sm text-muted-foreground">
+            {lastYearMedian > 0 ? `Target Year: ${medianPath?.[medianPath.length - 1]?.year || 'N/A'}` : 'Age 65'}
+          </p>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <div className="text-3xl font-bold text-primary"><span className="text-yellow-600">NPR 2.56 Cr</span></div>
+            <div className="text-2xl font-bold text-primary">
+              <span className="text-yellow-600">{formatCurrency(lastYearMedian)}</span>
+            </div>
             <p className="text-sm text-muted-foreground">Median Outcome</p>
           </div>
 
@@ -33,7 +62,23 @@ export default function RightPanel() {
               </span>
             </div>
             <div className="text-sm">
-              <span className="font-medium">NPR 95 Lakhs - NPR 8.5 Crore</span>
+              <span className="font-medium">
+                {formatCurrency(lastYear5th)} - {formatCurrency(lastYear95th)}
+              </span>
+            </div>
+          </div>
+
+          {/* Additional Stats */}
+          <div className="pt-3 border-t border-gray-200">
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="text-center p-2 bg-red-50 rounded">
+                <div className="font-semibold text-red-600">Worst Case</div>
+                <div className="text-red-700">{formatCurrency(lastYear5th)}</div>
+              </div>
+              <div className="text-center p-2 bg-green-50 rounded">
+                <div className="font-semibold text-green-600">Best Case</div>
+                <div className="text-green-700">{formatCurrency(lastYear95th)}</div>
+              </div>
             </div>
           </div>
         </CardContent>
@@ -42,7 +87,14 @@ export default function RightPanel() {
       {/* Scenario Parameters */}
       <Card className="bg-[#F6F6F6]">
         <CardHeader>
-          <CardTitle className="text-lg">Scenario parameters</CardTitle>
+          <CardTitle className="text-lg">
+            {currentScenario?.scenarioTitle || "Scenario parameters"}
+          </CardTitle>
+          {currentScenario?.scenarioDescription && (
+            <p className="text-sm text-muted-foreground">
+              {currentScenario.scenarioDescription}
+            </p>
+          )}
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-3">
@@ -50,54 +102,62 @@ export default function RightPanel() {
               <span className="text-sm text-muted-foreground">
                 Current savings
               </span>
-              <span className="text-sm font-medium">NPR 1,000,000</span>
+              <span className="text-sm font-medium">
+                {formatCurrency(scenarioParams?.currentSavings || 0)}
+              </span>
             </div>
 
             <div className="flex justify-between">
               <span className="text-sm text-muted-foreground">
                 Monthly new investment
               </span>
-              <span className="text-sm font-medium">NPR 15,000</span>
+              <span className="text-sm font-medium">
+                {formatCurrency(scenarioParams?.monthlyNewInvestment || 0)}
+              </span>
             </div>
 
             <div className="flex justify-between">
               <span className="text-sm text-muted-foreground">
                 Yearly increase in investment
               </span>
-              <span className="text-sm font-medium">6%</span>
+              <span className="text-sm font-medium">
+                {scenarioParams?.yearlyIncreaseInInvestment || 0}%
+              </span>
             </div>
           </div>
 
-          <div className="pt-4 border-t">
-            <div className="space-y-3">
-              <div>
-                <span className="text-sm text-muted-foreground">
-                  Risk Profile
-                </span>
-              </div>
+          {scenarioParams?.riskProfile && (
+            <div className="pt-4 border-t">
+              <div className="space-y-3">
+                <div>
+                  <span className="text-sm text-muted-foreground">
+                    Risk Profile
+                  </span>
+                </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm">Conservative</span>
-                  <Badge variant="outline" className="text-xs">
-                    65%
-                  </Badge>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm">Moderate</span>
-                  <Badge variant="outline" className="text-xs">
-                    20%
-                  </Badge>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm">Aggressive</span>
-                  <Badge variant="outline" className="text-xs">
-                    15%
-                  </Badge>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm">Conservative</span>
+                    <Badge variant="outline" className="text-xs">
+                      {scenarioParams.riskProfile.conservativePercent}%
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm">Moderate</span>
+                    <Badge variant="outline" className="text-xs">
+                      {scenarioParams.riskProfile.moderatePercent}%
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm">Aggressive</span>
+                    <Badge variant="outline" className="text-xs">
+                      {scenarioParams.riskProfile.aggressivePercent}%
+                    </Badge>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          )}
 
           <Button
             className="w-full bg-[#382B04] text-white hover:bg-gray-600 mt-6"
@@ -107,8 +167,13 @@ export default function RightPanel() {
           </Button>
         </CardContent>
       </Card>
-      {/* What-If Analysis Sheet */}
-      <WhatIfSheet isOpen={isSheetOpen} onOpenChange={setIsSheetOpen} />
+      
+      {/* What-If Analysis Sheet - Pass the current scenario data */}
+      <WhatIfSheet 
+        isOpen={isSheetOpen} 
+        onOpenChange={setIsSheetOpen}
+        scenarioData={currentScenario}
+      />
     </div>
   )
 }

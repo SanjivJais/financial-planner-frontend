@@ -20,42 +20,8 @@ import {
 } from "recharts"
 import { Plus } from "lucide-react"
 import RightPanel from "./RightPanel"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import CreatePlanDialog from "./CreatePlan"
-
-const chartData = [
-  { age: 30, amount: 10 },
-  { age: 35, amount: 25 },
-  { age: 40, amount: 45 },
-  { age: 45, amount: 70 },
-  { age: 50, amount: 100 },
-  { age: 55, amount: 140 },
-  { age: 60, amount: 190 },
-]
-
-const goals = [
-  {
-    title: "House purchase (by 2030)",
-    target: "NPR 5.3 Lakhs",
-    probability: 78,
-    status: "Slightly Achievable",
-    color: "bg-yellow-500",
-  },
-  {
-    title: "Child Education (by 2043)",
-    target: "NPR 20.8 Lakhs",
-    probability: 84,
-    status: "On Track",
-    color: "bg-purple-500",
-  },
-  {
-    title: "Retirement Planning (by 2052)",
-    target: "NPR 1.16 Cr",
-    probability: 94,
-    status: "Excellent",
-    color: "bg-green-500",
-  },
-]
 
 const getStatusStyle = (status: string) => {
   switch (status) {
@@ -72,6 +38,124 @@ const getStatusStyle = (status: string) => {
 
 function MainDashBoard() {
   const [isCreatePlanOpen, setIsCreatePlanOpen] = useState(false)
+  type Scenario = {
+    scenarioTitle?: string
+    scenarioResult?: {
+      percentilePath?: {
+        fifthPercentile: { year: number; value: number }[]
+        median: { year: number; value: number }[]
+        ninetyFifthPercentile: { year: number; value: number }[]
+      }
+      goalsSuccess?: {
+        goalName: string
+        targetYear: number
+        inflatedTargetAmount: number
+        probabilityOfSuccess: number
+      }[]
+    }
+  }
+
+  type PlanData = {
+    planTitle?: string
+    createdAt?: string
+    scenarios?: Scenario[]
+  }
+
+  const [planData, setPlanData] = useState<PlanData | null>(null)
+  const [selectedScenarioIndex, setSelectedScenarioIndex] = useState(0)
+  const [chartData, setChartData] = useState([])
+
+  useEffect(() => {
+    // Get plan data from localStorage
+    const storedPlanData = localStorage.getItem("selectedPlanData")
+    if (storedPlanData) {
+      const parsedData = JSON.parse(storedPlanData)
+      setPlanData(parsedData)
+      
+      // Process chart data for the first scenario by default
+      if (parsedData.scenarios && parsedData.scenarios.length > 0) {
+        processChartData(parsedData.scenarios[0])
+      }
+    }
+  }, [])
+
+  const processChartData = (scenario:any) => {
+    if (!scenario.scenarioResult?.percentilePath) return
+
+    const { fifthPercentile, median, ninetyFifthPercentile } = scenario.scenarioResult.percentilePath
+    
+    // Combine all data points
+    const combinedData = fifthPercentile.map((item:any, index:number) => ({
+      year: item.year,
+      fifthPercentile: item.value,
+      median: median[index]?.value || 0,
+      ninetyFifthPercentile: ninetyFifthPercentile[index]?.value || 0
+    }))
+
+    setChartData(combinedData)
+  }
+
+  const handleScenarioChange = (scenarioIndex:any) => {
+    setSelectedScenarioIndex(scenarioIndex)
+    if (planData?.scenarios && planData.scenarios[scenarioIndex]) {
+      processChartData(planData.scenarios[scenarioIndex])
+    }
+  }
+
+  const formatValue = (value:any) => {
+    // Handle very large numbers properly
+    if (value >= 1e12) return `NPR ${(value / 1e12).toFixed(1)} Trillion`
+    if (value >= 1e9) return `NPR ${(value / 1e9).toFixed(1)} Billion` 
+    if (value >= 1e7) return `NPR ${(value / 1e7).toFixed(1)} Crore`
+    if (value >= 1e5) return `NPR ${(value / 1e5).toFixed(1)} Lakh`
+    if (value >= 1e3) return `NPR ${(value / 1e3).toFixed(0)}K`
+    return `NPR ${Math.round(value).toLocaleString()}`
+  }
+
+  const formatValueShort = (value:any) => {
+    if (value >= 1e12) return `${(value / 1e12).toFixed(1)}T`
+    if (value >= 1e9) return `${(value / 1e9).toFixed(1)}B` 
+    if (value >= 1e7) return `${(value / 1e7).toFixed(1)}Cr`
+    if (value >= 1e5) return `${(value / 1e5).toFixed(1)}L`
+    if (value >= 1e3) return `${(value / 1e3).toFixed(0)}K`
+    return Math.round(value).toString()
+  }
+
+  const CustomTooltip = ({ active, payload, label }:any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-white p-4 border rounded-lg shadow-xl border-gray-200">
+          <p className="font-semibold text-gray-800 mb-2">{`Year: ${label}`}</p>
+          <div className="space-y-1">
+            {payload.map((entry:any, index:number) => (
+              <div key={index} className="flex items-center gap-2">
+                <div 
+                  className="w-3 h-3 rounded-full" 
+                  style={{ backgroundColor: entry.color }}
+                ></div>
+                <span className="text-sm font-medium" style={{ color: entry.color }}>
+                  {entry.name}:
+                </span>
+                <span className="text-sm font-bold text-gray-700">
+                  {formatValue(entry.value)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    }
+    return null
+  }
+
+  const getGoalStatus = (probability:number) => {
+    if (probability >= 90) return "Excellent"
+    if (probability >= 70) return "On Track"
+    if (probability >= 50) return "Slightly Achievable"
+    return "Needs Attention"
+  }
+
+  const currentScenario = planData?.scenarios?.[selectedScenarioIndex]
 
   return (
     <div className="flex flex-col h-full">
@@ -98,25 +182,32 @@ function MainDashBoard() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-medium text-foreground">
-              Sanjiv&apos;s long term plan
+              {planData?.planTitle || "Sanjiv's long term plan"}
             </h2>
             <span className="text-sm text-muted-foreground border rounded-md px-2 bg-[#F6F6F6]">
               Active Plan
             </span>
             <span className="text-sm mx-2 text-muted-foreground border rounded-md px-2 bg-[#F6F6F6]">
-              Created on July 22, 2024
+              Created on {planData?.createdAt ? new Date(planData.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : "July 22, 2024"}
             </span>
           </div>
-          <Select defaultValue="scenario1">
-            <SelectTrigger className="w-full sm:w-48 bg-[#F6F6F6]">
-              <SelectValue placeholder="Select scenario" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="scenario1">Scenario #1</SelectItem>
-              <SelectItem value="scenario2">Scenario #2</SelectItem>
-              <SelectItem value="scenario3">Scenario #3</SelectItem>
-            </SelectContent>
-          </Select>
+          {planData?.scenarios && planData.scenarios.length > 0 && (
+            <Select 
+              defaultValue="0" 
+              onValueChange={(value) => handleScenarioChange(parseInt(value))}
+            >
+              <SelectTrigger className="w-full sm:w-48 bg-[#F6F6F6]">
+                <SelectValue placeholder="Select scenario" />
+              </SelectTrigger>
+              <SelectContent>
+                {planData.scenarios.map((scenario, index) => (
+                  <SelectItem key={index} value={index.toString()}>
+                    {scenario.scenarioTitle || `Scenario #${index + 1}`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
       </div>
 
@@ -126,40 +217,95 @@ function MainDashBoard() {
           {/* Growth Chart */}
           <Card>
             <CardHeader>
-              <CardTitle>Potential Growth Over Time</CardTitle>
+              <CardTitle className="flex items-center justify-between">
+                <span>Potential Growth Over Time</span>
+                <div className="flex items-center gap-4 text-sm">
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                    <span className="text-gray-600">5th Percentile</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+                    <span className="text-gray-600">Median</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span className="text-gray-600">95th Percentile</span>
+                  </div>
+                </div>
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="h-80 w-full">
+              <div className="h-96 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData}>
+                  <LineChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
                     <XAxis
-                      dataKey="age"
-                      axisLine={false}
-                      tickLine={false}
+                      dataKey="year"
+                      axisLine={true}
+                      tickLine={true}
                       tick={{ fontSize: 12, fill: "#64748b" }}
+                      stroke="#e2e8f0"
                     />
                     <YAxis
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fontSize: 12, fill: "#64748b" }}
+                      axisLine={true}
+                      tickLine={true}
+                      tick={{ fontSize: 11, fill: "#64748b" }}
+                      tickFormatter={formatValueShort}
+                      stroke="#e2e8f0"
+                      width={80}
                     />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "white",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "6px",
-                        boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                      }}
+                    <Tooltip content={<CustomTooltip />} />
+                    <defs>
+                      <linearGradient id="gradient5th" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#ef4444" stopOpacity={0.1}/>
+                        <stop offset="95%" stopColor="#ef4444" stopOpacity={0.01}/>
+                      </linearGradient>
+                      <linearGradient id="gradientMedian" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.2}/>
+                        <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.02}/>
+                      </linearGradient>
+                      <linearGradient id="gradient95th" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#22c55e" stopOpacity={0.1}/>
+                        <stop offset="95%" stopColor="#22c55e" stopOpacity={0.01}/>
+                      </linearGradient>
+                    </defs>
+                    <Line
+                      type="monotone"
+                      dataKey="fifthPercentile"
+                      stroke="#ef4444"
+                      strokeWidth={2.5}
+                      dot={{ fill: "#ef4444", strokeWidth: 2, r: 4 }}
+                      activeDot={{ r: 6, stroke: "#ef4444", strokeWidth: 2, fill: "#fff" }}
+                      name="5th Percentile"
+                      strokeDasharray="5 5"
                     />
                     <Line
                       type="monotone"
-                      dataKey="amount"
+                      dataKey="median"
                       stroke="#0ea5e9"
-                      strokeWidth={2}
-                      dot={{ fill: "#0ea5e9", strokeWidth: 2, r: 4 }}
+                      strokeWidth={3}
+                      dot={{ fill: "#0ea5e9", strokeWidth: 2, r: 5 }}
+                      activeDot={{ r: 8, stroke: "#0ea5e9", strokeWidth: 3, fill: "#fff" }}
+                      name="Median"
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="ninetyFifthPercentile"
+                      stroke="#22c55e"
+                      strokeWidth={2.5}
+                      dot={{ fill: "#22c55e", strokeWidth: 2, r: 4 }}
+                      activeDot={{ r: 6, stroke: "#22c55e", strokeWidth: 2, fill: "#fff" }}
+                      name="95th Percentile"
+                      strokeDasharray="5 5"
                     />
                   </LineChart>
                 </ResponsiveContainer>
+              </div>
+              <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                <p className="text-sm text-blue-700">
+                  <span className="font-semibold">Interactive Chart:</span> Hover over data points to see detailed values. 
+                  The median line shows the most likely scenario, while the 5th and 95th percentiles show the range of possible outcomes.
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -177,57 +323,63 @@ function MainDashBoard() {
             <CardContent className="space-y-4">
               {/* Individual Goal Cards */}
               <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-1">
-                {goals.map((goal, index) => (
-                  <Card
-                    key={index}
-                    className="border-dashed shadow-sm bg-[#F6F6F699]"
-                  >
-                    <CardContent className="p-4">
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <h4 className="font-medium text-foreground">
-                              {goal.title}
-                            </h4>
-                            <p className="text-sm text-muted-foreground mt-1">
-                              Future Target: {goal.target}
-                            </p>
-                          </div>
-                          <span
-                            className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusStyle(
-                              goal.status
-                            )}`}
-                          >
-                            {goal.status}
-                          </span>
-                        </div>
-                        <div className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span className="text-muted-foreground">
-                              Success Probability
-                            </span>
-                            <span className="font-medium">
-                              {goal.probability}%
+                {currentScenario?.scenarioResult?.goalsSuccess?.map((goal, index) => {
+                  const status = getGoalStatus(goal.probabilityOfSuccess)
+                  return (
+                    <Card
+                      key={index}
+                      className="border-dashed shadow-sm bg-[#F6F6F699]"
+                    >
+                      <CardContent className="p-4">
+                        <div className="space-y-3">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1">
+                              <h4 className="font-medium text-foreground">
+                                {goal.goalName} (by {goal.targetYear})
+                              </h4>
+                              <p className="text-sm text-muted-foreground mt-1">
+                                Future Target: {formatValue(goal.inflatedTargetAmount)}
+                              </p>
+                            </div>
+                            <span
+                              className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusStyle(status)}`}
+                            >
+                              {status}
                             </span>
                           </div>
-                          <Progress value={goal.probability} className="h-2" />
+                          <div className="space-y-2">
+                            <div className="flex justify-between text-sm">
+                              <span className="text-muted-foreground">
+                                Success Probability
+                              </span>
+                              <span className="font-medium">
+                                {goal.probabilityOfSuccess}%
+                              </span>
+                            </div>
+                            <Progress value={goal.probabilityOfSuccess} className="h-2" />
+                          </div>
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      </CardContent>
+                    </Card>
+                  )
+                })}
               </div>
 
               {/* Overall Success Rate */}
+              {currentScenario?.scenarioResult?.goalsSuccess && (
+                <>
+                  <div className="flex justify-between items-center">
+                    <span className="font-medium text-foreground">
+                      Probability of success of all goals:
+                    </span>
+                    <span className="font-bold text-lg text-primary">
+                      {(currentScenario.scenarioResult.goalsSuccess.reduce((acc, goal) => acc + goal.probabilityOfSuccess, 0) / currentScenario.scenarioResult.goalsSuccess.length).toFixed(2)}%
+                    </span>
+                  </div>
 
-              <div className="flex justify-between items-center">
-                <span className="font-medium text-foreground">
-                  Probability of success of all goals:
-                </span>
-                <span className="font-bold text-lg text-primary">61.58%</span>
-              </div>
-
-              <div className="border border-dashed"></div>
+                  <div className="border border-dashed"></div>
+                </>
+              )}
 
               {/* Note */}
               <div className="text-xs text-[#382B04] bg-[#B1880B12] border border-[#B1880B] p-3 rounded-lg">
@@ -240,7 +392,7 @@ function MainDashBoard() {
           </Card>
         </div>
         <div className="w-80">
-          <RightPanel />
+          <RightPanel planData={planData} scenarioIndex={selectedScenarioIndex} />
         </div>
       </div>
       {/* Create Plan Dialog */}

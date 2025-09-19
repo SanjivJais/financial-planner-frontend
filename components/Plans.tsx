@@ -15,6 +15,7 @@ import { Checkbox } from "./ui/checkbox"
 import api from "@/lib/axios"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./ui/sheet"
 import EditPlanSheet from "./EditPlans"
+import { useRouter } from "next/navigation"
 
 const Plans = () => {
   const [isCreatePlanOpen, setIsCreatePlanOpen] = useState(false)
@@ -24,6 +25,7 @@ const Plans = () => {
   const [isSheetOpen, setIsSheetOpen] = useState(false)
   const [selectedPlan, setSelectedPlan] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
+  const router = useRouter()
 
   const getPlans = async () => {
     setIsLoading(true)
@@ -46,17 +48,24 @@ const Plans = () => {
     getPlans()
   }, [])
 
-  const handleView = (plan: any) => {
+  const handleView = (plan :any) => {
     setSelectedPlan(plan)
     setIsSheetOpen(true)
   }
 
-  const handleEdit = (plan: any) => {
-    setEditingPlan(plan)
-    setIsEditPlanOpen(true) // Fixed: Open edit sheet instead of create dialog
+  const handleRowClick = (plan:any) => {
+    // Store the selected plan data in localStorage
+    localStorage.setItem("selectedPlanData", JSON.stringify(plan))
+    // Navigate to dashboard
+    router.push("/dashboard")
   }
 
-  const handleDelete = async (id: any) => {
+  const handleEdit = (plan:any) => {
+    setEditingPlan(plan)
+    setIsEditPlanOpen(true)
+  }
+
+  const handleDelete = async (id:any) => {
     if (confirm("Are you sure you want to delete this plan?")) {
       try {
         await fetch(`/api/Plans/delete/${id}`, { method: "DELETE" })
@@ -112,9 +121,13 @@ const Plans = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {plans.map((plan: any, index) => (
-                <TableRow key={plan.id}>
-                  <TableCell>
+              {plans.map((plan:any, index) => (
+                <TableRow 
+                  key={plan.id} 
+                  className="cursor-pointer hover:bg-gray-50"
+                  onClick={() => handleRowClick(plan)}
+                >
+                  <TableCell onClick={(e) => e.stopPropagation()}>
                     <Checkbox />
                   </TableCell>
                   <TableCell>{index + 1}</TableCell>
@@ -124,7 +137,7 @@ const Plans = () => {
                   <TableCell>
                     {new Date(plan.createdAt).toLocaleDateString()}
                   </TableCell>
-                  <TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}>
                     <div className="flex space-x-2">
                       <Button
                         variant="ghost"
