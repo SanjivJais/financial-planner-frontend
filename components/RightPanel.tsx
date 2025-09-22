@@ -3,10 +3,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import WhatIfSheet from "./WhatIfSheet";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function RightPanel({ planData, scenarioIndex = 0 }: any) {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [userAge, setUserAge] = useState<number | null>(null);
 
   const handleRunAnalysis = () => {
     setIsSheetOpen(true);
@@ -41,9 +42,12 @@ export default function RightPanel({ planData, scenarioIndex = 0 }: any) {
     return `NPR ${Math.round(value).toLocaleString()}`;
   };
 
-  const userAge =
-    medianPath?.[medianPath.length - 1]?.year -
-    parseInt(localStorage.getItem("birthYear") || "");
+  useEffect(() => {
+    const ageValue =
+      medianPath?.[medianPath.length - 1]?.year -
+      parseInt(localStorage.getItem("birthYear") || "");
+    setUserAge(ageValue);
+  }, [userAge]);
 
   return (
     <div className="space-y-6">
