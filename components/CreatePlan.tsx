@@ -1,17 +1,19 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Slider } from "@/components/ui/slider"
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 import {
   Target,
   Calendar,
@@ -25,34 +27,34 @@ import {
   Shield,
   Zap,
   ArrowRight,
-} from "lucide-react"
-import { toast } from "react-toastify"
-import api from "@/lib/axios"
-import { financialPlanSchema } from "@/lib/validations/financialPlan"
+} from "lucide-react";
+import { toast } from "react-toastify";
+import api from "@/lib/axios";
+import { financialPlanSchema } from "@/lib/validations/financialPlan";
 
 interface Goal {
-  name: string
-  targetAmount: string
-  targetYear: string
+  name: string;
+  targetAmount: string;
+  targetYear: string;
 }
 
 interface FinancialData {
-  currentSavings: string
-  monthlyInvestment: string
-  expectedAnnualIncrease: string
+  currentSavings: string;
+  monthlyInvestment: string;
+  expectedAnnualIncrease: string;
 }
 
 interface RiskProfile {
-  conservative: number
-  moderate: number
-  aggressive: number
+  conservative: number;
+  moderate: number;
+  aggressive: number;
 }
 
 interface CreatePlanDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  isEdit?: boolean
-  getPlans?: (() => void | Promise<void> | undefined) | undefined
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  isEdit?: boolean;
+  getPlans?: (() => void | Promise<void> | undefined) | undefined;
 }
 
 const CreatePlanDialog = ({
@@ -61,73 +63,73 @@ const CreatePlanDialog = ({
   isEdit,
   getPlans,
 }: CreatePlanDialogProps) => {
-  const [currentStep, setCurrentStep] = useState(1)
-  const [isLoading, setIsLoading] = useState(false)
+  const [currentStep, setCurrentStep] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
   const [goals, setGoals] = useState<Goal[]>([
     { name: "", targetAmount: "", targetYear: "" },
-  ])
+  ]);
   const [financialData, setFinancialData] = useState<FinancialData>({
     currentSavings: "",
     monthlyInvestment: "",
     expectedAnnualIncrease: "",
-  })
+  });
   const [riskProfile, setRiskProfile] = useState<RiskProfile>({
     conservative: 30,
     moderate: 50,
     aggressive: 20,
-  })
+  });
 
   const addGoal = () => {
-    setGoals([...goals, { name: "", targetAmount: "", targetYear: "" }])
-  }
+    setGoals([...goals, { name: "", targetAmount: "", targetYear: "" }]);
+  };
 
   const removeGoal = (index: number) => {
     if (goals.length > 1) {
-      setGoals(goals.filter((_, i) => i !== index))
+      setGoals(goals.filter((_, i) => i !== index));
     }
-  }
+  };
 
   const updateGoal = (index: number, field: keyof Goal, value: string) => {
     const updatedGoals = goals.map((goal, i) =>
       i === index ? { ...goal, [field]: value } : goal
-    )
-    setGoals(updatedGoals)
-  }
+    );
+    setGoals(updatedGoals);
+  };
 
   const updateFinancialData = (field: keyof FinancialData, value: string) => {
-    setFinancialData({ ...financialData, [field]: value })
-  }
+    setFinancialData({ ...financialData, [field]: value });
+  };
 
   const updateRiskProfile = (field: keyof RiskProfile, value: number) => {
-    setRiskProfile({ ...riskProfile, [field]: value })
-  }
+    setRiskProfile({ ...riskProfile, [field]: value });
+  };
 
   const getTotalPercentage = () => {
     return (
       riskProfile.conservative + riskProfile.moderate + riskProfile.aggressive
-    )
-  }
+    );
+  };
 
   const isValidRiskProfile = () => {
-    return getTotalPercentage() <= 100
-  }
+    return getTotalPercentage() <= 100;
+  };
 
   const handleNext = () => {
     if (currentStep < 3) {
-      setCurrentStep(currentStep + 1)
+      setCurrentStep(currentStep + 1);
     }
-  }
+  };
 
   const handleBack = () => {
     if (currentStep > 1) {
-      setCurrentStep(currentStep - 1)
+      setCurrentStep(currentStep - 1);
     }
-  }
+  };
 
   const formatDataForAPI = () => {
     // Get data from localStorage
-    const userId = localStorage.getItem("userId") || ""
-    const birthYear = parseInt(localStorage.getItem("birthYear") || "0")
+    const userId = localStorage.getItem("userId") || "";
+    const birthYear = parseInt(localStorage.getItem("birthYear") || "0");
 
     // Transform goals data
     const transformedGoals = goals
@@ -137,7 +139,7 @@ const CreatePlanDialog = ({
         targetAmountCurrentValue:
           parseInt(goal.targetAmount.replace(/,/g, "")) || 0,
         targetYear: parseInt(goal.targetYear) || 0,
-      }))
+      }));
 
     // Format the data according to your specification
     const formattedData = {
@@ -159,37 +161,37 @@ const CreatePlanDialog = ({
           aggressivePercent: riskProfile.aggressive,
         },
       },
-    }
+    };
 
-    return formattedData
-  }
+    return formattedData;
+  };
 
   const handleForecast = async () => {
     if (!isValidRiskProfile()) {
-      alert("Please ensure the risk profile percentages is less than 100%")
-      return
+      alert("Please ensure the risk profile percentages is less than 100%");
+      return;
     }
-    setIsLoading(true)
+    setIsLoading(true);
 
     // Check if userId and birthYear exist in localStorage
-    const userId = localStorage.getItem("userId")
-    const birthYear = localStorage.getItem("birthYear")
+    const userId = localStorage.getItem("userId");
+    const birthYear = localStorage.getItem("birthYear");
 
     if (!userId) {
-      alert("User ID not found. Please log in again.")
-      return
+      alert("User ID not found. Please log in again.");
+      return;
     }
 
     if (!birthYear) {
-      alert("Birth year not found. Please update your profile.")
-      return
+      alert("Birth year not found. Please update your profile.");
+      return;
     }
 
-    const formattedData = formatDataForAPI()
+    const formattedData = formatDataForAPI();
 
     // Validate the formatted data using Zod schema
     try {
-      financialPlanSchema.parse(formattedData)
+      financialPlanSchema.parse(formattedData);
     } catch (error) {
       if (
         typeof error === "object" &&
@@ -198,62 +200,61 @@ const CreatePlanDialog = ({
         Array.isArray((error as any).errors)
       ) {
         // Show the first validation error
-        const firstError = (error as any).errors[0]
-        toast.error(firstError.message || "Validation failed")
+        const firstError = (error as any).errors[0];
+        toast.error(firstError.message || "Validation failed");
       } else {
-        toast.error("Please check your input data and try again.")
+        toast.error("Please check your input data and try again.");
       }
-      return
+      return;
     }
     try {
-      const response = await api.post("api/Plans/create", formattedData)
-      console.log(response)
+      const response = await api.post("api/Plans/create", formattedData);
+      console.log(response);
       if (response.status === 200) {
         toast.success(
           response.data.message || "Succcessfully created the plan!"
-        )
+        );
       }
     } catch (error) {
       if (error instanceof Error) {
         toast.error(
           error.message || "Failed to create the plan. Please try again."
-        )
+        );
       }
     } finally {
-      onOpenChange(false)
+      onOpenChange(false);
       // Reset form
-      setCurrentStep(1)
-      setGoals([{ name: "", targetAmount: "", targetYear: "" }])
+      setCurrentStep(1);
+      setGoals([{ name: "", targetAmount: "", targetYear: "" }]);
       setFinancialData({
         currentSavings: "",
         monthlyInvestment: "",
         expectedAnnualIncrease: "",
-      })
-      setRiskProfile({ conservative: 30, moderate: 50, aggressive: 20 })
-      setIsLoading(false)
+      });
+      setRiskProfile({ conservative: 30, moderate: 50, aggressive: 20 });
+      setIsLoading(false);
       if (isEdit && typeof getPlans === "function") {
-        getPlans()
+        getPlans();
       }
     }
-  }
+  };
 
   const renderStep1 = () => (
-    <div>
-      <div className="text-center space-y-2">
-        <div className="text-sm font-medium text-muted-foreground">
-          Step 1/3
+    <div className="flex flex-col h-full">
+      <div className="flex flex-col gap-3 items-center pb-6">
+        <div className="text-center space-y-2">
+          <div className="text-sm font-medium text-muted-foreground">
+            Step 1/3
+          </div>
+          <h3 className="text-2xl font-semibold">
+            What are your financial dreams?
+          </h3>
+          <p className="text-sm text-muted-foreground mb-3">
+            Add your most important long-term goals such as Retirement and House Purchase.
+          </p>
         </div>
-        <h3 className="text-2xl font-semibold">
-          What are your financial dreams?
-        </h3>
-        <p className="text-sm text-muted-foreground mb-3">
-          Add your most important long-term goals. We'll start with your
-          retirement.
-        </p>
-      </div>
 
-      <Card>
-        <CardContent className="p-6 space-y-4">
+        <div className="flex flex-col gap-3 lg:w-[90%]">
           {goals.map((goal, index) => (
             <div
               key={index}
@@ -295,7 +296,7 @@ const CreatePlanDialog = ({
                       className="flex items-center gap-2"
                     >
                       <DollarSign className="h-4 w-4 text-green-500" />
-                      Target Amount (NPR)
+                      Target Amount (Current Value)
                     </Label>
                     <Input
                       id={`target-amount-${index}`}
@@ -339,23 +340,21 @@ const CreatePlanDialog = ({
             <Plus className="h-4 w-4 mr-2" />
             Add Another Goal
           </Button>
-        </CardContent>
-      </Card>
-
-      <div className="flex justify-center mt-4">
-        <Button
-          onClick={handleNext}
-          className="flex items-center hover:bg-yellow-700 px-8 bg-yellow-600 text-black"
-        >
-          Next Step
-          <ArrowRight className="h-4 w-2 mr-2" />
-        </Button>
+        </div>
       </div>
+
+      <Button
+        onClick={handleNext}
+        className="flex items-center hover:bg-accent-dark px-8 bg-accent-light text-black w-fit self-center"
+      >
+        Next Step
+        <ArrowRight className="h-4 w-2 mr-2" />
+      </Button>
     </div>
-  )
+  );
 
   const renderStep2 = () => (
-    <div className="space-y-6">
+    <div className="space-y-6 flex flex-col">
       <div className="text-center space-y-2">
         <div className="text-sm font-medium text-muted-foreground">
           Step 2/3
@@ -364,13 +363,13 @@ const CreatePlanDialog = ({
           What's your current financial status?
         </h3>
         <p className="text-sm text-muted-foreground">
-          Your current financial status helps us create a more accurate
-          projection.
+          Your current financial status and investment plan helps us create <br /> personalized
+          projections.
         </p>
       </div>
 
-      <Card className="bg-[#F6F6F6]">
-        <CardContent className="p-6 space-y-6">
+      <Card className="bg-[#F6F6F6] shadow-none lg:w-[90%] self-center">
+        <CardContent className="px-4 space-y-6">
           <div className="space-y-2">
             <Label
               htmlFor="current-savings"
@@ -415,7 +414,7 @@ const CreatePlanDialog = ({
               className="flex items-center gap-2"
             >
               <BarChart3 className="h-4 w-4 text-orange-500" />
-              Expected Annual Increase in Savings (%)
+              Expected Annual Increase in Investment Amount (%)
             </Label>
             <Input
               id="annual-increase"
@@ -441,14 +440,14 @@ const CreatePlanDialog = ({
         </Button>
         <Button
           onClick={handleNext}
-          className="px-8 bg-yellow-600 hover:bg-yellow-700 text-black"
+          className="px-8 bg-accent-light hover:bg-accent-dark text-black"
         >
           Next Step
           <ArrowRight className="h-4 w-4 ml-2" />
         </Button>
       </div>
     </div>
-  )
+  );
 
   const renderStep3 = () => (
     <div className="space-y-6">
@@ -468,7 +467,7 @@ const CreatePlanDialog = ({
       <div className="space-y-4">
         {/* Conservative Card */}
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
@@ -509,7 +508,7 @@ const CreatePlanDialog = ({
 
         {/* Moderate Card */}
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
@@ -550,7 +549,7 @@ const CreatePlanDialog = ({
 
         {/* Aggressive Card */}
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
@@ -615,33 +614,32 @@ const CreatePlanDialog = ({
         <Button
           onClick={handleForecast}
           disabled={isLoading || !isValidRiskProfile()}
-          className="px-8 bg-yellow-600 text-black hover:bg-yellow-700"
+          className="px-8 bg-accent-light text-black hover:bg-accent-dark"
         >
           <BarChart3 className="h-4 w-4 mr-2" />
           {isLoading ? "Creating Plan..." : "Forecast My Financial Future"}
         </Button>
       </div>
     </div>
-  )
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white">
-        <DialogHeader>
+      <DialogContent className="lg:max-w-3xl max-w-2xl w-[40vw] max-h-[90vh] overflow-y-auto bg-white p-0">
+        <DialogHeader className="border-b border-gray-300 px-4 py-3">
           <DialogTitle className="text-xl font-semibold">
             Create a Plan
-            <div className="border mt-2"></div>
           </DialogTitle>
         </DialogHeader>
 
-        <div className="py-6">
+        <div className="p-4 min-h-[70vh]">
           {currentStep === 1 && renderStep1()}
           {currentStep === 2 && renderStep2()}
           {currentStep === 3 && renderStep3()}
         </div>
       </DialogContent>
     </Dialog>
-  )
-}
+  );
+};
 
-export default CreatePlanDialog
+export default CreatePlanDialog;
