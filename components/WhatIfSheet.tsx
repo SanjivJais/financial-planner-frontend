@@ -106,7 +106,7 @@ export default function WhatIfSheet({
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[900px] max-w-[90vw] overflow-y-auto px-2.5">
+      <SheetContent className="w-[700px] max-w-[90vw] overflow-y-auto px-2.5">
         <SheetHeader className="space-y-3 pb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">

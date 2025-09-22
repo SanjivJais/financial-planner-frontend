@@ -43,7 +43,8 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   /* custom styling */
-  --color-accent-hover: var(--accent-hover);
+  --color-accent-light: var(--accent-light);
+  --color-accent-dark: var(--accent-dark);
 }
 
 :root {
@@ -58,9 +59,7 @@
   --secondary-foreground: oklch(0.205 0 0);
   --muted: #EDEDED;
   --muted-foreground: oklch(0.556 0 0);
-  --accent: #EBBA26;
-  --accent-hover: #D1A00D;
-  /* --accent: #C49D28; */
+  --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
@@ -83,6 +82,9 @@
   --foreground: oklch(0.145 0 0);
 
   /* custom styling */
+  --accent-light: #EBBA26;
+  --accent-dark: #D1A00D;
+  /* --accent: #C49D28; */
 }
 
 .dark {

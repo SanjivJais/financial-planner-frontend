@@ -1,39 +1,49 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import WhatIfSheet from "./WhatIfSheet"
-import { useState } from "react"
+"use client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import WhatIfSheet from "./WhatIfSheet";
+import { useState } from "react";
 
 export default function RightPanel({ planData, scenarioIndex = 0 }: any) {
-  const [isSheetOpen, setIsSheetOpen] = useState(false)
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const handleRunAnalysis = () => {
-    setIsSheetOpen(true)
-  }
+    setIsSheetOpen(true);
+  };
 
-  const currentScenario = planData?.scenarios?.[scenarioIndex]
-  const scenarioParams = currentScenario?.scenarioParameters
+  const currentScenario = planData?.scenarios?.[scenarioIndex];
+  const scenarioParams = currentScenario?.scenarioParameters;
 
   // Calculate median outcome at the last year
-  const medianPath = currentScenario?.scenarioResult?.percentilePath?.median
-  const lastYearMedian = medianPath?.[medianPath.length - 1]?.value || 0
+  const medianPath = currentScenario?.scenarioResult?.percentilePath?.median;
+  const lastYearMedian = medianPath?.[medianPath.length - 1]?.value || 0;
 
   // Calculate 5th and 95th percentile range
-  const fifthPercentilePath = currentScenario?.scenarioResult?.percentilePath?.fifthPercentile
-  const ninetyFifthPercentilePath = currentScenario?.scenarioResult?.percentilePath?.ninetyFifthPercentile
-  const lastYear5th = fifthPercentilePath?.[fifthPercentilePath.length - 1]?.value || 0
-  const lastYear95th = ninetyFifthPercentilePath?.[ninetyFifthPercentilePath.length - 1]?.value || 0
+  const fifthPercentilePath =
+    currentScenario?.scenarioResult?.percentilePath?.fifthPercentile;
+  const ninetyFifthPercentilePath =
+    currentScenario?.scenarioResult?.percentilePath?.ninetyFifthPercentile;
+  const lastYear5th =
+    fifthPercentilePath?.[fifthPercentilePath.length - 1]?.value || 0;
+  const lastYear95th =
+    ninetyFifthPercentilePath?.[ninetyFifthPercentilePath.length - 1]?.value ||
+    0;
 
   const formatCurrency = (value: any) => {
     // Handle very large numbers and scientific notation properly
-    if (value >= 1e15) return `NPR ${(value / 1e15).toFixed(1)} Quadrillion`
-    if (value >= 1e12) return `NPR ${(value / 1e12).toFixed(1)} Trillion`
-    if (value >= 1e9) return `NPR ${(value / 1e9).toFixed(1)} Billion`
-    if (value >= 1e7) return `NPR ${(value / 1e7).toFixed(1)} Crore`
-    if (value >= 1e5) return `NPR ${(value / 1e5).toFixed(1)} Lakh`
-    if (value >= 1e3) return `NPR ${(value / 1e3).toFixed(0)}K`
-    return `NPR ${Math.round(value).toLocaleString()}`
-  }
+    if (value >= 1e15) return `NPR ${(value / 1e15).toFixed(2)} Quadrillion`;
+    if (value >= 1e12) return `NPR ${(value / 1e12).toFixed(2)} Trillion`;
+    if (value >= 1e9) return `NPR ${(value / 1e9).toFixed(2)} Billion`;
+    if (value >= 1e7) return `NPR ${(value / 1e7).toFixed(2)} Crore`;
+    if (value >= 1e5) return `NPR ${(value / 1e5).toFixed(2)} Lakh`;
+    if (value >= 1e3) return `NPR ${(value / 1e3).toFixed(0)}K`;
+    return `NPR ${Math.round(value).toLocaleString()}`;
+  };
+
+  const userAge =
+    medianPath?.[medianPath.length - 1]?.year -
+    parseInt(localStorage.getItem("birthYear") || "");
 
   return (
     <div className="space-y-6">
@@ -44,13 +54,19 @@ export default function RightPanel({ planData, scenarioIndex = 0 }: any) {
             Projected Wealth at Retirement
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            {lastYearMedian > 0 ? `Target Year: ${medianPath?.[medianPath.length - 1]?.year || 'N/A'}` : 'Age 65'}
+            {lastYearMedian > 0
+              ? `Target Year: ${
+                  medianPath?.[medianPath.length - 1]?.year || "N/A"
+                } (Age: ${userAge})`
+              : "N/A"}
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
             <div className="text-2xl font-bold text-primary">
-              <span className="text-yellow-600">{formatCurrency(lastYearMedian)}</span>
+              <span className="text-yellow-600">
+                {formatCurrency(lastYearMedian)}
+              </span>
             </div>
             <p className="text-sm text-muted-foreground">Median Outcome</p>
           </div>
@@ -73,11 +89,15 @@ export default function RightPanel({ planData, scenarioIndex = 0 }: any) {
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="text-center p-2 bg-red-50 rounded">
                 <div className="font-semibold text-red-600">Worst Case</div>
-                <div className="text-red-700">{formatCurrency(lastYear5th)}</div>
+                <div className="text-red-700">
+                  {formatCurrency(lastYear5th)}
+                </div>
               </div>
               <div className="text-center p-2 bg-green-50 rounded">
                 <div className="font-semibold text-green-600">Best Case</div>
-                <div className="text-green-700">{formatCurrency(lastYear95th)}</div>
+                <div className="text-green-700">
+                  {formatCurrency(lastYear95th)}
+                </div>
               </div>
             </div>
           </div>
@@ -167,13 +187,13 @@ export default function RightPanel({ planData, scenarioIndex = 0 }: any) {
           </Button>
         </CardContent>
       </Card>
-      
+
       {/* What-If Analysis Sheet - Pass the current scenario data */}
-      <WhatIfSheet 
-        isOpen={isSheetOpen} 
+      <WhatIfSheet
+        isOpen={isSheetOpen}
         onOpenChange={setIsSheetOpen}
         scenarioData={currentScenario}
       />
     </div>
-  )
+  );
 }

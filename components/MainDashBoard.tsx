@@ -106,19 +106,19 @@ function MainDashBoard() {
 
   const formatValue = (value: any) => {
     // Handle very large numbers properly
-    if (value >= 1e12) return `NPR ${(value / 1e12).toFixed(1)} Trillion`;
-    if (value >= 1e9) return `NPR ${(value / 1e9).toFixed(1)} Billion`;
-    if (value >= 1e7) return `NPR ${(value / 1e7).toFixed(1)} Crore`;
-    if (value >= 1e5) return `NPR ${(value / 1e5).toFixed(1)} Lakh`;
+    if (value >= 1e12) return `NPR ${(value / 1e12).toFixed(2)} Trillion`;
+    if (value >= 1e9) return `NPR ${(value / 1e9).toFixed(2)} Billion`;
+    if (value >= 1e7) return `NPR ${(value / 1e7).toFixed(2)} Crore`;
+    if (value >= 1e5) return `NPR ${(value / 1e5).toFixed(2)} Lakh`;
     if (value >= 1e3) return `NPR ${(value / 1e3).toFixed(0)}K`;
     return `NPR ${Math.round(value).toLocaleString()}`;
   };
 
   const formatValueShort = (value: any) => {
-    if (value >= 1e12) return `${(value / 1e12).toFixed(1)}T`;
-    if (value >= 1e9) return `${(value / 1e9).toFixed(1)}B`;
-    if (value >= 1e7) return `${(value / 1e7).toFixed(1)}Cr`;
-    if (value >= 1e5) return `${(value / 1e5).toFixed(1)}L`;
+    if (value >= 1e12) return `${(value / 1e12).toFixed(2)}T`;
+    if (value >= 1e9) return `${(value / 1e9).toFixed(2)}B`;
+    if (value >= 1e7) return `${(value / 1e7).toFixed(2)}Cr`;
+    if (value >= 1e5) return `${(value / 1e5).toFixed(2)}L`;
     if (value >= 1e3) return `${(value / 1e3).toFixed(0)}K`;
     return Math.round(value).toString();
   };
@@ -172,7 +172,7 @@ function MainDashBoard() {
             <h1 className="text-xl font-semibold text-foreground">Dashboard</h1>
           </div>
           <Button
-            className="bg-accent text-black hover:bg-accent-hover"
+            className="bg-accent-light text-black hover:bg-accent-dark"
             onClick={() => setIsCreatePlanOpen(true)}
           >
             <Plus className="h-4 w-4" />

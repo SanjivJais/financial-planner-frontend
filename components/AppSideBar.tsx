@@ -46,7 +46,7 @@ export default function AppSidebar() {
     <Sidebar className="w-64 border-r border-border">
       <SidebarHeader className="h-16 w-full justify-center">
         <div className="text-2xl font-bold text-primary flex w-full justify-center">
-          fin<span className="text-accent">sight</span>
+          fin<span className="text-accent-light">sight</span>
         </div>
       </SidebarHeader>
       <div className="border"></div>
