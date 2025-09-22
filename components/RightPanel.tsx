@@ -39,8 +39,8 @@ export default function RightPanel({ planData, scenarioIndex = 0 }: any) {
     <div className="space-y-6">
       {/* Projected Wealth */}
       <Card className="bg-[#F6F6F6]">
-        <CardHeader>
-          <CardTitle className="text-lg">
+        <CardHeader className="">
+          <CardTitle className="text-lg font-bold">
             Projected Wealth at Retirement
           </CardTitle>
           <p className="text-sm text-muted-foreground">

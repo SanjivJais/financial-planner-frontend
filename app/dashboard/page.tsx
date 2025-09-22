@@ -19,11 +19,11 @@ const Dashboard = () => {
     <SidebarProvider>
       <AppSidebar />
       <div className="min-h-screen flex w-full bg-white">
-        <main className="flex-1 flex">
-          <div className="flex-1 p-6">
             <MainDashBoard />
+        {/* <main className="flex-1 flex">
+          <div className="flex-1 p-6">
           </div>
-        </main>
+        </main> */}
       </div>
     </SidebarProvider>
   )
