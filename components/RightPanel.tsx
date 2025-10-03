@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import WhatIfSheet from "./WhatIfSheet";
 import { useEffect, useState } from "react";
 
-export default function RightPanel({ planData, scenarioIndex = 0 }: any) {
+export default function RightPanel({ planData, scenarioIndex = 0, onAnalysisComplete }: any) {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [userAge, setUserAge] = useState<number | null>(null);
 
@@ -197,6 +197,7 @@ export default function RightPanel({ planData, scenarioIndex = 0 }: any) {
         isOpen={isSheetOpen}
         onOpenChange={setIsSheetOpen}
         scenarioData={currentScenario}
+        onAnalysisComplete={onAnalysisComplete}
       />
     </div>
   );

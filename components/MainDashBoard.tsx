@@ -41,6 +41,16 @@ function MainDashBoard() {
   const [isCreatePlanOpen, setIsCreatePlanOpen] = useState(false);
   type Scenario = {
     scenarioTitle?: string;
+    scenarioParameters?: {
+      currentSavings: number;
+      monthlyNewInvestment: number;
+      yearlyIncreaseInInvestment: number;
+      riskProfile: {
+        conservativePercent: number;
+        moderatePercent: number;
+        aggressivePercent: number;
+      };
+    };
     scenarioResult?: {
       percentilePath?: {
         fifthPercentile: { year: number; value: number }[];
@@ -65,6 +75,8 @@ function MainDashBoard() {
   const [planData, setPlanData] = useState<PlanData | null>(null);
   const [selectedScenarioIndex, setSelectedScenarioIndex] = useState(0);
   const [chartData, setChartData] = useState([]);
+  const [tempAnalysisResult, setTempAnalysisResult] = useState<any>(null);
+  const [showSaveButton, setShowSaveButton] = useState(false);
 
   useEffect(() => {
     // Get plan data from localStorage
@@ -102,6 +114,67 @@ function MainDashBoard() {
     if (planData?.scenarios && planData.scenarios[scenarioIndex]) {
       processChartData(planData.scenarios[scenarioIndex]);
     }
+  };
+
+  const handleAnalysisComplete = (result: any) => {
+    // Store the temporary analysis result
+    console.log("result", result);
+    console.log("planData", planData);
+    setTempAnalysisResult(result);
+    setShowSaveButton(true);
+
+    // Update the current scenario with new results
+    if (
+      planData &&
+      planData.scenarios &&
+      planData.scenarios[selectedScenarioIndex]
+    ) {
+      const updatedPlanData = { ...planData };
+      const currentScenario = updatedPlanData.scenarios![selectedScenarioIndex];
+
+      // Update the scenario with new results
+      currentScenario.scenarioResult = {
+        percentilePath: result.percentilePath,
+        goalsSuccess: result.goalsSuccess,
+      };
+
+      // Update the scenario parameters with the new values
+      currentScenario.scenarioParameters = {
+        ...currentScenario.scenarioParameters,
+        currentSavings:
+          result.scenarioParameters?.currentSavings ||
+          currentScenario.scenarioParameters?.currentSavings ||
+          0,
+        monthlyNewInvestment:
+          result.scenarioParameters?.monthlyNewInvestment ||
+          currentScenario.scenarioParameters?.monthlyNewInvestment ||
+          0,
+        yearlyIncreaseInInvestment:
+          result.scenarioParameters?.yearlyIncreaseInInvestment ||
+          currentScenario.scenarioParameters?.yearlyIncreaseInInvestment ||
+          0,
+        riskProfile: result.scenarioParameters?.riskProfile ||
+          currentScenario.scenarioParameters?.riskProfile || {
+            conservativePercent: 30,
+            moderatePercent: 50,
+            aggressivePercent: 20,
+          },
+      };
+
+      setPlanData(updatedPlanData);
+
+      // Process the new chart data
+      processChartData(currentScenario);
+    }
+  };
+
+  const handleSaveScenario = () => {
+    // TODO: Implement scenario saving logic
+    console.log("Saving scenario with result:", tempAnalysisResult);
+    setShowSaveButton(false);
+    setTempAnalysisResult(null);
+    // For now, just show a success message
+    alert("Scenario saved successfully! (Implementation pending)");
   };
 
   const formatValue = (value: any) => {
@@ -171,13 +244,24 @@ function MainDashBoard() {
           <div>
             <h1 className="text-xl font-semibold text-foreground">Dashboard</h1>
           </div>
-          <Button
-            className="bg-accent-light text-black hover:bg-accent-dark"
-            onClick={() => setIsCreatePlanOpen(true)}
-          >
-            <Plus className="h-4 w-4" />
-            New Plan
-          </Button>
+          <div className="flex items-center gap-3">
+            {showSaveButton && (
+              <Button
+                className="bg-green-600 text-white hover:bg-green-700"
+                onClick={handleSaveScenario}
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Save Scenario
+              </Button>
+            )}
+            <Button
+              className="bg-accent-light text-black hover:bg-accent-dark"
+              onClick={() => setIsCreatePlanOpen(true)}
+            >
+              <Plus className="h-4 w-4" />
+              New Plan
+            </Button>
+          </div>
         </div>
         <div className="border"></div>
 
@@ -476,6 +560,7 @@ function MainDashBoard() {
           <RightPanel
             planData={planData}
             scenarioIndex={selectedScenarioIndex}
+            onAnalysisComplete={handleAnalysisComplete}
           />
         </div>
       </div>
