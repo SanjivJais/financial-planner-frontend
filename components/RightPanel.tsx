@@ -5,7 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import WhatIfSheet from "./WhatIfSheet";
 import { useEffect, useState } from "react";
 
-export default function RightPanel({ planData, scenarioIndex = 0, onAnalysisComplete }: any) {
+export default function RightPanel({
+  planData,
+  scenarioIndex = 0,
+  onAnalysisComplete,
+}: any) {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [userAge, setUserAge] = useState<number | null>(null);
 
@@ -43,11 +47,12 @@ export default function RightPanel({ planData, scenarioIndex = 0, onAnalysisComp
   };
 
   useEffect(() => {
-    const ageValue =
-      medianPath?.[medianPath.length - 1]?.year -
-      parseInt(localStorage.getItem("birthYear") || "");
-    setUserAge(ageValue);
-  }, [userAge]);
+    const birth = parseInt(localStorage.getItem("birthYear") || "");
+    const lastYear = medianPath?.[medianPath.length - 1]?.year;
+    if (birth && lastYear) {
+      setUserAge(lastYear - birth);
+    }
+  }, [medianPath]);
 
   return (
     <div className="space-y-6">
@@ -55,13 +60,12 @@ export default function RightPanel({ planData, scenarioIndex = 0, onAnalysisComp
       <Card className="bg-[#F6F6F6]">
         <CardHeader className="">
           <CardTitle className="text-lg font-bold">
-            Projected Wealth at Retirement
+            Projected Wealth in{" "}
+            {medianPath?.[medianPath.length - 1]?.year || "N/A"}
           </CardTitle>
           <p className="text-sm text-muted-foreground">
             {lastYearMedian > 0
-              ? `Target Year: ${
-                  medianPath?.[medianPath.length - 1]?.year || "N/A"
-                } (Age: ${userAge})`
+              ? `Age: ${userAge}`
               : "N/A"}
           </p>
         </CardHeader>

@@ -129,42 +129,55 @@ function MainDashBoard() {
       planData.scenarios &&
       planData.scenarios[selectedScenarioIndex]
     ) {
-      const updatedPlanData = { ...planData };
-      const currentScenario = updatedPlanData.scenarios![selectedScenarioIndex];
+      // Clone scenarios array and scenario to ensure new references
+      const updatedPlanData = {
+        ...planData,
+        scenarios: [...planData.scenarios],
+      };
+      const existingScenario = updatedPlanData.scenarios![
+        selectedScenarioIndex
+      ] as any;
+      const updatedScenario = { ...existingScenario };
 
       // Update the scenario with new results
-      currentScenario.scenarioResult = {
+      updatedScenario.scenarioResult = {
         percentilePath: result.percentilePath,
         goalsSuccess: result.goalsSuccess,
       };
 
       // Update the scenario parameters with the new values
-      currentScenario.scenarioParameters = {
-        ...currentScenario.scenarioParameters,
+      const usedParams = result.scenarioParameters || {};
+      updatedScenario.scenarioParameters = {
+        ...existingScenario.scenarioParameters,
         currentSavings:
-          result.scenarioParameters?.currentSavings ||
-          currentScenario.scenarioParameters?.currentSavings ||
+          usedParams.currentSavings ??
+          existingScenario.scenarioParameters?.currentSavings ??
           0,
         monthlyNewInvestment:
-          result.scenarioParameters?.monthlyNewInvestment ||
-          currentScenario.scenarioParameters?.monthlyNewInvestment ||
+          usedParams.monthlyNewInvestment ??
+          existingScenario.scenarioParameters?.monthlyNewInvestment ??
           0,
         yearlyIncreaseInInvestment:
-          result.scenarioParameters?.yearlyIncreaseInInvestment ||
-          currentScenario.scenarioParameters?.yearlyIncreaseInInvestment ||
+          usedParams.yearlyIncreaseInInvestment ??
+          existingScenario.scenarioParameters?.yearlyIncreaseInInvestment ??
           0,
-        riskProfile: result.scenarioParameters?.riskProfile ||
-          currentScenario.scenarioParameters?.riskProfile || {
-            conservativePercent: 30,
-            moderatePercent: 50,
-            aggressivePercent: 20,
-          },
+        riskProfile:
+          usedParams.riskProfile ||
+          existingScenario.scenarioParameters?.riskProfile,
       };
 
+      // Write back and persist
+      updatedPlanData.scenarios![selectedScenarioIndex] = updatedScenario;
       setPlanData(updatedPlanData);
+      try {
+        localStorage.setItem(
+          "selectedPlanData",
+          JSON.stringify(updatedPlanData)
+        );
+      } catch {}
 
       // Process the new chart data
-      processChartData(currentScenario);
+      processChartData(updatedScenario);
     }
   };
 
@@ -245,15 +258,6 @@ function MainDashBoard() {
             <h1 className="text-xl font-semibold text-foreground">Dashboard</h1>
           </div>
           <div className="flex items-center gap-3">
-            {showSaveButton && (
-              <Button
-                className="bg-green-600 text-white hover:bg-green-700"
-                onClick={handleSaveScenario}
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Save Scenario
-              </Button>
-            )}
             <Button
               className="bg-accent-light text-black hover:bg-accent-dark"
               onClick={() => setIsCreatePlanOpen(true)}
@@ -271,32 +275,40 @@ function MainDashBoard() {
             <h2 className="text-2xl font-semibold text-foreground">
               {planData?.planTitle || "Untitled Plan"}
             </h2>
-            {/* <span className="text-sm text-muted-foreground border rounded-md px-2 bg-[#F6F6F6]">
-              Active Plan
-            </span> */}
             <span className="text-sm mx-2 text-muted-foreground border rounded-full px-2 bg-[#F6F6F6]">
               Created on{" "}
               {planData?.createdAt &&
                 format(planData.createdAt, "MMM dd, yyyy")}
             </span>
           </div>
-          {planData?.scenarios && planData.scenarios.length > 0 && (
-            <Select
-              defaultValue="0"
-              onValueChange={(value) => handleScenarioChange(parseInt(value))}
-            >
-              <SelectTrigger className="w-full sm:w-48 bg-[#F6F6F6]">
-                <SelectValue placeholder="Select scenario" />
-              </SelectTrigger>
-              <SelectContent>
-                {planData.scenarios.map((scenario, index) => (
-                  <SelectItem key={index} value={index.toString()}>
-                    {scenario.scenarioTitle || `Scenario #${index + 1}`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
+          <div className="flex items-center gap-3">
+            {showSaveButton && (
+              <Button
+                className="bg-green-600 text-white hover:bg-green-700"
+                onClick={handleSaveScenario}
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Save Scenario
+              </Button>
+            )}
+            {planData?.scenarios && planData.scenarios.length > 0 && (
+              <Select
+                defaultValue="0"
+                onValueChange={(value) => handleScenarioChange(parseInt(value))}
+              >
+                <SelectTrigger className="w-full sm:w-48 bg-[#F6F6F6]">
+                  <SelectValue placeholder="Select scenario" />
+                </SelectTrigger>
+                <SelectContent>
+                  {planData.scenarios.map((scenario, index) => (
+                    <SelectItem key={index} value={index.toString()}>
+                      {scenario.scenarioTitle || `Scenario #${index + 1}`}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
         </div>
       </div>
 
@@ -307,7 +319,7 @@ function MainDashBoard() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
-                <span>Projected Growth Over Time</span>
+                <span>Projected Wealth Growth Over Time</span>
                 <div className="flex items-center gap-4 text-sm">
                   <div className="flex items-center gap-1">
                     <div className="w-3 h-3 rounded-full bg-red-500"></div>

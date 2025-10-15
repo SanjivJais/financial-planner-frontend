@@ -202,11 +202,26 @@ export default function WhatIfSheet({
       }
 
       const result = await res.json();
-      setAnalysisResult(result);
+      // Enrich result with the actual scenario parameters used in this run
+      const enrichedResult = {
+        ...result,
+        scenarioParameters: {
+          currentSavings: formData.currentSavings,
+          monthlyNewInvestment: formData.monthlyNewInvestment,
+          yearlyIncreaseInInvestment: formData.yearlyIncreaseInInvestment,
+          riskProfile: {
+            conservativePercent: formData.conservativePercent,
+            moderatePercent: formData.moderatePercent,
+            aggressivePercent: formData.aggressivePercent,
+          },
+        },
+      };
+      setAnalysisResult(enrichedResult as any);
+
 
       // Call the callback to update the parent component
       if (onAnalysisComplete) {
-        onAnalysisComplete(result);
+        onAnalysisComplete(enrichedResult);
       }
     } catch (error) {
       console.error("Analysis error:", error);
@@ -218,12 +233,8 @@ export default function WhatIfSheet({
     }
   };
 
-  // const handleUpdate = () => {
-  //   // Here you would typically call an API or update the parent component
-  //   console.log("Updated parameters:", formData);
-  //   // setIsDirty(false);
-  //   onOpenChange(false);
-  // };
+  console.log(analysisResult);
+  
 
   const formatCurrency = (value: number) => {
     if (value >= 1e7) return `NPR ${(value / 1e7).toFixed(1)} Crore`;
@@ -251,14 +262,6 @@ export default function WhatIfSheet({
                 </SheetDescription>
               </div>
             </div>
-            {/* <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleCancel}
-              className="h-8 w-8 p-0"
-            >
-              <X className="h-4 w-4" />
-            </Button> */}
           </div>
         </SheetHeader>
 
@@ -301,21 +304,6 @@ export default function WhatIfSheet({
               </CardContent>
             </Card>
 
-            {/* <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200">
-              <CardContent className="p-4">
-                <div className="flex items-center space-x-3">
-                  <TrendingUp className="h-8 w-8 text-purple-600" />
-                  <div>
-                    <p className="text-sm font-medium text-purple-800">
-                      Annual Increase
-                    </p>
-                    <p className="text-2xl font-bold text-purple-900">
-                      {formData.yearlyIncreaseInInvestment}%
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card> */}
           </div>
 
           {/* Investment Parameters */}
