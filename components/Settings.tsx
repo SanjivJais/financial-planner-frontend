@@ -1,5 +1,5 @@
-"use client"
-import React, { useEffect, useState } from "react"
+"use client";
+import React, { useEffect, useState } from "react";
 import {
   User,
   Settings,
@@ -13,27 +13,26 @@ import {
   Mail,
   Eye,
   EyeOff,
-} from "lucide-react"
-
+} from "lucide-react";
 
 const SettingsPage = () => {
   const [userData, setUserData] = useState({
-    email:"",
-    name:""
-  })
-  const [activeTab, setActiveTab] = useState("profile")
+    email: "",
+    name: "",
+  });
+  const [activeTab, setActiveTab] = useState("profile");
   const [notifications, setNotifications] = useState({
     email: true,
     push: false,
     marketing: true,
-  })
-  const [darkMode, setDarkMode] = useState(false)
-  const [showPassword, setShowPassword] = useState(false)
+  });
+  const [darkMode, setDarkMode] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("user") || "{}")
-    setUserData(user || {})
-  }, [])
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    setUserData(user || {});
+  }, []);
 
   const settingsCategories = [
     { id: "profile", label: "Profile", icon: User },
@@ -42,7 +41,7 @@ const SettingsPage = () => {
     { id: "appearance", label: "Appearance", icon: Palette },
     { id: "language", label: "Language & Region", icon: Globe },
     { id: "help", label: "Help & Support", icon: HelpCircle },
-  ]
+  ];
 
   const ProfileSettings = () => (
     <div className="space-y-8">
@@ -133,7 +132,7 @@ const SettingsPage = () => {
         </div>
       </div>
     </div>
-  )
+  );
 
   const NotificationSettings = () => (
     <div className="space-y-6">
@@ -192,7 +191,7 @@ const SettingsPage = () => {
         </div>
       </div>
     </div>
-  )
+  );
 
   const SecuritySettings = () => (
     <div className="space-y-6">
@@ -266,7 +265,7 @@ const SettingsPage = () => {
         </div>
       </div>
     </div>
-  )
+  );
 
   const AppearanceSettings = () => (
     <div className="space-y-6">
@@ -298,22 +297,22 @@ const SettingsPage = () => {
         </div>
       </div>
     </div>
-  )
+  );
 
   const renderActiveTab = () => {
     switch (activeTab) {
       case "profile":
-        return <ProfileSettings />
+        return <ProfileSettings />;
       case "notifications":
-        return <NotificationSettings />
+        return <NotificationSettings />;
       case "security":
-        return <SecuritySettings />
+        return <SecuritySettings />;
       case "appearance":
-        return <AppearanceSettings />
+        return <AppearanceSettings />;
       default:
-        return <ProfileSettings />
+        return <ProfileSettings />;
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
@@ -334,7 +333,9 @@ const SettingsPage = () => {
                   {userData.email}
                 </span>
               </div>
-              <button className="flex items-center space-x-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 px-3 py-2 rounded-lg transition-colors">
+              <button
+                className="flex items-center space-x-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 px-3 py-2 rounded-lg transition-colors"
+              >
                 <LogOut className="w-4 h-4" />
                 <span className="text-sm font-medium">Logout</span>
               </button>
@@ -384,7 +385,7 @@ const SettingsPage = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default SettingsPage
+export default SettingsPage;
