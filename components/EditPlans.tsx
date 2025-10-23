@@ -260,7 +260,7 @@ const EditPlanSheet = ({
           </Card>
 
           {/* Goals Section */}
-          <div>
+          <div className="hidden">
             <h3 className="text-lg font-semibold mb-4">Financial Goals</h3>
             <Card>
               <CardContent className="p-6 space-y-4">
@@ -354,7 +354,7 @@ const EditPlanSheet = ({
           </div>
 
           {/* Financial Data Section */}
-          <div>
+          <div className="hidden">
             <h3 className="text-lg font-semibold mb-4">Financial Status</h3>
             <Card className="bg-[#F6F6F6]">
               <CardContent className="p-6 space-y-6">
@@ -419,7 +419,7 @@ const EditPlanSheet = ({
           </div>
 
           {/* Risk Profile Section */}
-          <div>
+          <div className="hidden">
             <h3 className="text-lg font-semibold mb-4">Investment Style</h3>
             <div className="space-y-4">
               {/* Conservative Card */}

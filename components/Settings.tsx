@@ -14,6 +14,17 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useRouter } from "next/navigation";
 
 const SettingsPage = () => {
   const [userData, setUserData] = useState({
@@ -28,6 +39,8 @@ const SettingsPage = () => {
   });
   const [darkMode, setDarkMode] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -42,6 +55,14 @@ const SettingsPage = () => {
     { id: "language", label: "Language & Region", icon: Globe },
     { id: "help", label: "Help & Support", icon: HelpCircle },
   ];
+
+  const handleLogout = () => {
+  // Clear all localStorage data
+  localStorage.clear();
+  
+  // Redirect to login page
+  router.push("/auth/login");
+  };
 
   const ProfileSettings = () => (
     <div className="space-y-8">
@@ -334,6 +355,7 @@ const SettingsPage = () => {
                 </span>
               </div>
               <button
+                onClick={() => setShowLogoutDialog(true)}
                 className="flex items-center space-x-2 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 px-3 py-2 rounded-lg transition-colors"
               >
                 <LogOut className="w-4 h-4" />
@@ -343,6 +365,26 @@ const SettingsPage = () => {
           </div>
         </div>
       </div>
+      {/* Logout Confirmation Dialog */}
+      <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure you want to logout?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will end your current session and you'll need to login again to access your account.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleLogout}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              Logout
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex gap-8">
