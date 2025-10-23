@@ -169,12 +169,12 @@ function MainDashBoard() {
       // Write back and persist
       updatedPlanData.scenarios![selectedScenarioIndex] = updatedScenario;
       setPlanData(updatedPlanData);
-      try {
-        localStorage.setItem(
-          "selectedPlanData",
-          JSON.stringify(updatedPlanData)
-        );
-      } catch {}
+      // try {
+      //   localStorage.setItem(
+      //     "selectedPlanData",
+      //     JSON.stringify(updatedPlanData)
+      //   );
+      // } catch {}
 
       // Process the new chart data
       processChartData(updatedScenario);
