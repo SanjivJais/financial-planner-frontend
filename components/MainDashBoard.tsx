@@ -23,6 +23,18 @@ import RightPanel from "./RightPanel";
 import { useState, useEffect } from "react";
 import CreatePlanDialog from "./CreatePlan";
 import { format } from "date-fns-tz";
+import api from "@/lib/axios";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 const getStatusStyle = (status: string) => {
   switch (status) {
@@ -39,6 +51,9 @@ const getStatusStyle = (status: string) => {
 
 function MainDashBoard() {
   const [isCreatePlanOpen, setIsCreatePlanOpen] = useState(false);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [scenarioTitle, setScenarioTitle] = useState("Default Title");
+  const [scenarioDescription, setScenarioDescription] = useState("");
   type Scenario = {
     scenarioTitle?: string;
     scenarioParameters?: {
@@ -77,18 +92,48 @@ function MainDashBoard() {
   const [chartData, setChartData] = useState([]);
   const [tempAnalysisResult, setTempAnalysisResult] = useState<any>(null);
   const [showSaveButton, setShowSaveButton] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // Add loading state
 
   useEffect(() => {
-    // Get plan data from localStorage
+    // Get plan ID from localStorage
     const storedPlanData = localStorage.getItem("selectedPlanData");
     if (storedPlanData) {
       const parsedData = JSON.parse(storedPlanData);
-      setPlanData(parsedData);
+      const planId = parsedData.id;
 
-      // Process chart data for the first scenario by default
-      if (parsedData.scenarios && parsedData.scenarios.length > 0) {
-        processChartData(parsedData.scenarios[0]);
-      }
+      // Fetch plan data from API
+      const fetchPlanData = async () => {
+        try {
+          setIsLoading(true);
+          const response = await api.get(`/api/Plans/getPlan/${planId}`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          });
+
+          setPlanData(response.data);
+
+          // Process chart data for the first scenario by default
+          if (response.data.scenarios && response.data.scenarios.length > 0) {
+            processChartData(response.data.scenarios[0]);
+          }
+        } catch (error) {
+          console.error('Error fetching plan data:', error);
+          // Fallback to localStorage data if API fails
+          setPlanData(parsedData);
+          if (parsedData.scenarios && parsedData.scenarios.length > 0) {
+            processChartData(parsedData.scenarios[0]);
+          }
+        } finally {
+          setIsLoading(false);
+          console.log(isLoading)
+        }
+      };
+
+      fetchPlanData();
+    } else {
+      setIsLoading(false);
     }
   }, []);
 
@@ -181,14 +226,46 @@ function MainDashBoard() {
     }
   };
 
-  const handleSaveScenario = () => {
-    // TODO: Implement scenario saving logic
-    console.log("Saving scenario with result:", tempAnalysisResult);
-    setShowSaveButton(false);
-    setTempAnalysisResult(null);
-    // For now, just show a success message
-    alert("Scenario saved successfully! (Implementation pending)");
-  };
+const handleSaveScenario = async() => {
+  console.log("Saving scenario with result:", tempAnalysisResult);
+  
+  try {
+    const body = {
+      scenarioTitle: scenarioTitle,
+      scenarioDescription: scenarioDescription,
+      scenarioParameters: tempAnalysisResult.scenarioParameters || {},
+      scenarioResult: {
+        goalsSuccess: tempAnalysisResult.goalsSuccess || [],
+        percentilePath: tempAnalysisResult.percentilePath || {},
+      },
+    };
+
+    const response = await fetch("http://localhost:5000/api/scenario", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to save scenario data");
+    }
+
+    const data = await response.json();
+    console.log("Scenario data saved successfully:", data);
+    alert("Scenario saved successfully!");
+  } catch (error) {
+    console.error("Error saving scenario data:", error);
+    alert("Failed to save scenario. Please try again.");
+  }
+  
+  setShowSaveButton(false);
+  setShowSaveDialog(false);
+  setTempAnalysisResult(null);
+  setScenarioTitle("Default Title");
+  setScenarioDescription("");
+};
 
   const formatValue = (value: any) => {
     // Handle very large numbers properly
@@ -285,7 +362,7 @@ function MainDashBoard() {
             {showSaveButton && (
               <Button
                 className="bg-green-600 text-white hover:bg-green-700"
-                onClick={handleSaveScenario}
+                onClick={() => setShowSaveDialog(true)}
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Save Scenario
@@ -311,6 +388,57 @@ function MainDashBoard() {
           </div>
         </div>
       </div>
+
+      {/* Save Scenario Dialog */}
+      <Dialog open={showSaveDialog} onOpenChange={setShowSaveDialog}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Save Scenario</DialogTitle>
+            <DialogDescription>
+              Enter the details for your scenario. Click submit when you're done.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="scenarioTitle">Scenario Title</Label>
+              <Input
+                id="scenarioTitle"
+                value={scenarioTitle}
+                onChange={(e) => setScenarioTitle(e.target.value)}
+                placeholder="Enter scenario title"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="scenarioDescription">Scenario Description</Label>
+              <Textarea
+                id="scenarioDescription"
+                value={scenarioDescription}
+                onChange={(e) => setScenarioDescription(e.target.value)}
+                placeholder="Enter scenario description (optional)"
+                rows={4}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowSaveDialog(false);
+                setScenarioTitle("Default Title");
+                setScenarioDescription("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="bg-green-600 hover:bg-green-700"
+              onClick={handleSaveScenario}
+            >
+              Submit
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Scrollable Content */}
       <div className="grid grid-cols-12 overflow-hidden gap-6 px-6 pt-2 pb-4">

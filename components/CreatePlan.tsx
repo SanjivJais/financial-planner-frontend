@@ -459,152 +459,124 @@ const CreatePlanDialog = ({
           What's your investment style?
         </h3>
         <p className="text-sm text-muted-foreground">
-          Distribute protons of your total investment into specific risk
+          Distribute portions of your total investment into specific risk
           profiles.
         </p>
       </div>
 
-      <div className="space-y-4">
-        {/* Conservative Card */}
-        <Card>
-          <CardContent className="">
+      <Card className="bg-[#F6F6F6] shadow-none">
+        <CardContent className="space-y-6 pt-6">
+          <div className="space-y-6">
+            {/* Conservative */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <Label className="flex items-center gap-2">
-                    <Shield className="h-4 w-4 text-blue-500" />
+                <div className="flex items-center space-x-3">
+                  <div className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-medium">
                     Conservative
-                  </Label>
-                  <p className="text-xs text-muted-foreground">
-                    Priotize safety of capital, accepting lower potential
-                    returns for lower risk.
-                  </p>
+                  </div>
+                  <span className="text-sm text-gray-600">
+                    Low risk, stable returns
+                  </span>
                 </div>
-                <span className="text-sm font-medium">
+                <span className="text-lg font-bold text-green-700">
                   {riskProfile.conservative}%
                 </span>
               </div>
-              <div className="px-2">
-                <Slider
-                  value={[riskProfile.conservative]}
-                  onValueChange={(value) =>
-                    updateRiskProfile("conservative", value[0])
-                  }
-                  max={100}
-                  min={0}
-                  step={1}
-                  className="w-full"
-                  style={
-                    {
-                      "--slider-thumb-color": "#EAB308",
-                      "--slider-track-color": "#EAB308",
-                    } as React.CSSProperties
-                  }
-                />
-              </div>
+              <Slider
+                value={[riskProfile.conservative]}
+                onValueChange={(value) =>
+                  updateRiskProfile("conservative", value[0])
+                }
+                max={100}
+                step={5}
+                className="w-full"
+              />
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Moderate Card */}
-        <Card>
-          <CardContent className="">
+            {/* Moderate */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <Label className="flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4 text-yellow-500" />
+                <div className="flex items-center space-x-3">
+                  <div className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium">
                     Moderate
-                  </Label>
-                  <p className="text-xs text-muted-foreground">
-                    Seed a balance of safety and growth, comfortable with medium
-                    risk and returns.
-                  </p>
+                  </div>
+                  <span className="text-sm text-gray-600">
+                    Balanced risk and return
+                  </span>
                 </div>
-                <span className="text-sm font-medium">
+                <span className="text-lg font-bold text-blue-700">
                   {riskProfile.moderate}%
                 </span>
               </div>
-              <div className="px-2">
-                <Slider
-                  value={[riskProfile.moderate]}
-                  onValueChange={(value) =>
-                    updateRiskProfile("moderate", value[0])
-                  }
-                  max={100}
-                  min={0}
-                  step={1}
-                  className="w-full"
-                  style={
-                    {
-                      "--slider-thumb-color": "#EAB308",
-                      "--slider-track-color": "#EAB308",
-                    } as React.CSSProperties
-                  }
-                />
-              </div>
+              <Slider
+                value={[riskProfile.moderate]}
+                onValueChange={(value) =>
+                  updateRiskProfile("moderate", value[0])
+                }
+                max={100}
+                step={5}
+                className="w-full"
+              />
             </div>
-          </CardContent>
-        </Card>
 
-        {/* Aggressive Card */}
-        <Card>
-          <CardContent className="">
+            {/* Aggressive */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <Label className="flex items-center gap-2">
-                    <Zap className="h-4 w-4 text-red-500" />
+                <div className="flex items-center space-x-3">
+                  <div className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-medium">
                     Aggressive
-                  </Label>
-                  <p className="text-xs text-muted-foreground">
-                    Aim for higher long-term growth, accepting significant
-                    market fluctuations.
-                  </p>
+                  </div>
+                  <span className="text-sm text-gray-600">
+                    High risk, high potential returns
+                  </span>
                 </div>
-                <span className="text-sm font-medium">
+                <span className="text-lg font-bold text-red-700">
                   {riskProfile.aggressive}%
                 </span>
               </div>
-              <div className="px-2">
-                <Slider
-                  value={[riskProfile.aggressive]}
-                  onValueChange={(value) =>
-                    updateRiskProfile("aggressive", value[0])
-                  }
-                  max={100}
-                  min={0}
-                  step={1}
-                  className="w-full"
-                  style={
-                    {
-                      "--slider-thumb-color": "#EAB308",
-                      "--slider-track-color": "#EAB308",
-                    } as React.CSSProperties
-                  }
-                />
-              </div>
+              <Slider
+                value={[riskProfile.aggressive]}
+                onValueChange={(value) =>
+                  updateRiskProfile("aggressive", value[0])
+                }
+                max={100}
+                step={5}
+                className="w-full"
+              />
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* Total Card */}
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-medium">Total:</span>
-          <span
-            className={`text-sm font-bold ${
-              isValidRiskProfile() ? "text-green-600" : "text-red-600"
-            }`}
-          >
-            {getTotalPercentage()}%
-          </span>
-        </div>
-        {!isValidRiskProfile() && (
-          <p className="text-xs text-red-600 mt-1">
-            Total must less or equal 100% to create forecast
-          </p>
-        )}
-      </div>
+          {/* Risk Profile Visualization */}
+          <div className="bg-white p-4 rounded-lg border">
+            <div className="flex h-6 rounded-full overflow-hidden">
+              <div
+                className="bg-green-400 transition-all duration-300"
+                style={{ width: `${riskProfile.conservative}%` }}
+              />
+              <div
+                className="bg-blue-400 transition-all duration-300"
+                style={{ width: `${riskProfile.moderate}%` }}
+              />
+              <div
+                className="bg-red-400 transition-all duration-300"
+                style={{ width: `${riskProfile.aggressive}%` }}
+              />
+            </div>
+            <div className="flex justify-between text-xs text-gray-500 mt-2">
+              <span>Conservative ({riskProfile.conservative}%)</span>
+              <span>Moderate ({riskProfile.moderate}%)</span>
+              <span>Aggressive ({riskProfile.aggressive}%)</span>
+            </div>
+          </div>
+
+          {/* Total validation */}
+          {!isValidRiskProfile() && (
+            <p className="text-sm text-red-600 text-center">
+              Total must be less than or equal to 100% to create forecast
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="flex justify-center gap-6">
         <Button variant="outline" className="bg-[#F6F6F6]" onClick={handleBack}>
