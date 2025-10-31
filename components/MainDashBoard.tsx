@@ -35,6 +35,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { toast } from "react-toastify";
 
 const getStatusStyle = (status: string) => {
   switch (status) {
@@ -82,6 +83,7 @@ function MainDashBoard() {
   };
 
   type PlanData = {
+    id?: string;
     planTitle?: string;
     createdAt?: string;
     scenarios?: Scenario[];
@@ -106,20 +108,21 @@ function MainDashBoard() {
         try {
           setIsLoading(true);
           const response = await api.get(`/api/Plans/getPlan/${planId}`, {
-            method: 'GET',
+            method: "GET",
             headers: {
-              'Content-Type': 'application/json',
+              "Content-Type": "application/json",
             },
           });
 
           setPlanData(response.data);
+          // console.log("Fetched plan data:", response.data);
 
           // Process chart data for the first scenario by default
           if (response.data.scenarios && response.data.scenarios.length > 0) {
             processChartData(response.data.scenarios[0]);
           }
         } catch (error) {
-          console.error('Error fetching plan data:', error);
+          console.error("Error fetching plan data:", error);
           // Fallback to localStorage data if API fails
           setPlanData(parsedData);
           if (parsedData.scenarios && parsedData.scenarios.length > 0) {
@@ -127,7 +130,7 @@ function MainDashBoard() {
           }
         } finally {
           setIsLoading(false);
-          console.log(isLoading)
+          console.log(isLoading);
         }
       };
 
@@ -226,46 +229,39 @@ function MainDashBoard() {
     }
   };
 
-const handleSaveScenario = async() => {
-  console.log("Saving scenario with result:", tempAnalysisResult);
-  
-  try {
-    const body = {
-      scenarioTitle: scenarioTitle,
-      scenarioDescription: scenarioDescription,
-      scenarioParameters: tempAnalysisResult.scenarioParameters || {},
-      scenarioResult: {
-        goalsSuccess: tempAnalysisResult.goalsSuccess || [],
-        percentilePath: tempAnalysisResult.percentilePath || {},
-      },
-    };
+  const handleSaveScenario = async () => {
+    // console.log("Saving scenario with result:", tempAnalysisResult);
 
-    const response = await fetch("http://localhost:5000/api/scenario", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
+    try {
+      const body = {
+        planId: planData?.id,
+        scenarioTitle: scenarioTitle,
+        scenarioDescription: scenarioDescription,
+        scenarioParameters: tempAnalysisResult.scenarioParameters || {},
+        scenarioResult: {
+          goalsSuccess: tempAnalysisResult.goalsSuccess || [],
+          percentilePath: tempAnalysisResult.percentilePath || {},
+        },
+      };
 
-    if (!response.ok) {
-      throw new Error("Failed to save scenario data");
+      const response = await api.post("/api/Scenario/save", body);
+      if (response.status === 200) {
+        toast.success(response.data.message || "Saved scenario successfully!");
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        toast.error(
+          error.message || "Failed to save scenario. Please try again."
+        );
+      }
     }
 
-    const data = await response.json();
-    console.log("Scenario data saved successfully:", data);
-    alert("Scenario saved successfully!");
-  } catch (error) {
-    console.error("Error saving scenario data:", error);
-    alert("Failed to save scenario. Please try again.");
-  }
-  
-  setShowSaveButton(false);
-  setShowSaveDialog(false);
-  setTempAnalysisResult(null);
-  setScenarioTitle("Default Title");
-  setScenarioDescription("");
-};
+    setShowSaveButton(false);
+    setShowSaveDialog(false);
+    setTempAnalysisResult(null);
+    setScenarioTitle("Default Title");
+    setScenarioDescription("");
+  };
 
   const formatValue = (value: any) => {
     // Handle very large numbers properly
@@ -395,7 +391,8 @@ const handleSaveScenario = async() => {
           <DialogHeader>
             <DialogTitle>Save Scenario</DialogTitle>
             <DialogDescription>
-              Enter the details for your scenario. Click submit when you're done.
+              Enter the details for your scenario. Click submit when you're
+              done.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
