@@ -14,17 +14,30 @@ import {
 import { Checkbox } from "./ui/checkbox"
 import api from "@/lib/axios"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./ui/sheet"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "./ui/alert-dialog"
 import EditPlanSheet from "./EditPlans"
 import { useRouter } from "next/navigation"
 
 const Plans = () => {
-  const [isCreatePlanOpen, setIsCreatePlanOpen] = useState(false)
-  const [isEditPlanOpen, setIsEditPlanOpen] = useState(false)
-  const [editingPlan, setEditingPlan] = useState(null)
-  const [plans, setPlans] = useState([])
-  const [isSheetOpen, setIsSheetOpen] = useState(false)
-  const [selectedPlan, setSelectedPlan] = useState(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isCreatePlanOpen, setIsCreatePlanOpen] = useState<boolean>(false)
+  const [isEditPlanOpen, setIsEditPlanOpen] = useState<boolean>(false)
+  const [editingPlan, setEditingPlan] = useState<any | null>(null)
+  const [plans, setPlans] = useState<any[]>([])
+  const [isSheetOpen, setIsSheetOpen] = useState<boolean>(false)
+  const [selectedPlan, setSelectedPlan] = useState<any | null>(null)
+  const [isLoading, setIsLoading] = useState<boolean>(true)
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false)
+  const [planToDelete, setPlanToDelete] = useState<any | null>(null)
+  const [isDeleting, setIsDeleting] = useState<boolean>(false)
   const router = useRouter()
 
   const getPlans = async () => {
@@ -65,15 +78,30 @@ const Plans = () => {
     setIsEditPlanOpen(true)
   }
 
-  const handleDelete = async (id:any) => {
-    if (confirm("Are you sure you want to delete this plan?")) {
-      try {
-        await fetch(`/api/Plans/delete/${id}`, { method: "DELETE" })
-        setPlans(plans.filter((p: any) => p.id !== id))
-      } catch (error) {
-        console.error("Error deleting plan:", error)
-      }
+  const handleDeleteClick = (plan:any) => {
+    setPlanToDelete(plan)
+    setIsDeleteDialogOpen(true)
+  }
+
+  const handleDeleteConfirm = async () => {
+    if (!planToDelete) return
+    
+    setIsDeleting(true)
+    try {
+      await api.delete(`/api/Plans/deletePlan/${planToDelete.id}`)
+      setPlans(plans.filter((p) => p.id !== planToDelete.id))
+      setIsDeleteDialogOpen(false)
+      setPlanToDelete(null)
+    } catch (error) {
+      console.error("Error deleting plan:", error)
+      alert("Failed to delete plan. Please try again.")
+    } finally {
+      setIsDeleting(false)
     }
+  }
+  const handleDeleteCancel = () => {
+    setIsDeleteDialogOpen(false)
+    setPlanToDelete(null)
   }
 
   return (
@@ -156,7 +184,7 @@ const Plans = () => {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => handleDelete(plan.id)}
+                        onClick={() => handleDeleteClick(plan)}
                       >
                         <Trash className="h-4 w-4" />
                       </Button>
@@ -168,6 +196,37 @@ const Plans = () => {
           </Table>
         </div>
       )}
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the plan "{planToDelete?.planTitle}". 
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleDeleteCancel} disabled={isDeleting}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+              className="bg-red-500 hover:bg-red-600"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         <SheetContent>
           <SheetHeader>
