@@ -230,6 +230,7 @@ export default function WhatIfSheet({
       alert(`Error running analysis: ${errorMessage}`);
     } finally {
       setIsAnalyzing(false);
+      onOpenChange(false);
     }
   };
 
