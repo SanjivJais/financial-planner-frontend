@@ -385,7 +385,7 @@ const handleSaveScenario = async() => {
               <AlertDialogHeader>
                 <AlertDialogTitle>Plan Description</AlertDialogTitle>
                 <AlertDialogDescription>
-                  <p>{planData?.planDescription || "No Plan Description yet"}</p>
+                  {planData?.planDescription || "No Plan Description yet"}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
