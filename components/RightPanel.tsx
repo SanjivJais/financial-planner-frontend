@@ -68,9 +68,9 @@ export default function RightPanel({
             Projected Wealth in{" "}
             {medianPath?.[medianPath.length - 1]?.year || "N/A"}
           </CardTitle>
-          <p className="text-sm text-muted-foreground">
+          {/* <p className="text-sm text-muted-foreground">
             {lastYearMedian > 0 ? `Age: ${userAge}` : "N/A"}
-          </p>
+          </p> */}
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
@@ -170,7 +170,7 @@ export default function RightPanel({
                   <div className="flex items-center justify-between">
                     <Tooltip>
                       <TooltipTrigger>
-                        <span className="text-sm">Conservative</span>
+                        <span className="text-sm underline">Conservative</span>
                       </TooltipTrigger>
                       <TooltipContent>
                         <p>Low risk, stable returns</p>
@@ -183,7 +183,7 @@ export default function RightPanel({
                   <div className="flex items-center justify-between">
                     <Tooltip>
                       <TooltipTrigger>
-                        <span className="text-sm">Moderate</span>
+                        <span className="text-sm underline">Moderate</span>
                       </TooltipTrigger>
                       <TooltipContent>
                         <p>Balanced risk and return</p>
@@ -196,7 +196,7 @@ export default function RightPanel({
                   <div className="flex items-center justify-between">
                     <Tooltip>
                       <TooltipTrigger>
-                        <span className="text-sm">Aggressive</span>
+                        <span className="text-sm underline">Aggressive</span>
                       </TooltipTrigger>
                       <TooltipContent>
                         <p>High risk, high potential returns</p>

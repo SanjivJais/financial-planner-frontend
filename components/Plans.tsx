@@ -171,7 +171,7 @@ const Plans = () => {
   return (
     <div className="flex flex-col h-full">
       <div className="sticky top-0 z-10 bg-white border-gray-200 pb-4 mb-6">
-        <div className="flex py-2 items-center justify-between mb-2">
+        <div className="flex py-[10px] px-6 items-center justify-between mb-2">
           <div>
             <h1 className="text-2xl font-semibold text-foreground">Plans</h1>
           </div>
@@ -225,7 +225,7 @@ const Plans = () => {
                     </TableCell>
                     <TableCell>{startIndex + index + 1}</TableCell>
                     <TableCell>{plan.planTitle}</TableCell>
-                    <TableCell>{plan.planDescription || "N/A"}</TableCell>
+                    <TableCell>{plan.planDescription ? (plan.planDescription.length > 30 ? plan.planDescription.substring(0, 30) + "..." : plan.planDescription) : "N/A"}</TableCell>
                     <TableCell>{plan.goals.length}</TableCell>
                     <TableCell>
                       {new Date(plan.createdAt).toLocaleDateString()}
@@ -345,11 +345,11 @@ const Plans = () => {
       </AlertDialog>
 
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-        <SheetContent>
+        <SheetContent className="w-3/4">
           <SheetHeader>
             <SheetTitle>Plan Details</SheetTitle>
           </SheetHeader>
-          <pre className="overflow-auto bg-gray-100 p-4 rounded-md">
+          <pre className="overflow-x-hidden bg-gray-100 p-4 rounded-md whitespace-pre-wrap break-words">
             {JSON.stringify(selectedPlan, null, 2)}
           </pre>
         </SheetContent>
