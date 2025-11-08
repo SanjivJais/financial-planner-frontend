@@ -1,58 +1,63 @@
-"use client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import WhatIfSheet from "./WhatIfSheet";
-import { useEffect, useState } from "react";
+"use client"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import WhatIfSheet from "./WhatIfSheet"
+import { useEffect, useState } from "react"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 export default function RightPanel({
   planData,
   scenarioIndex = 0,
   onAnalysisComplete,
 }: any) {
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [userAge, setUserAge] = useState<number | null>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false)
+  const [userAge, setUserAge] = useState<number | null>(null)
 
   const handleRunAnalysis = () => {
-    setIsSheetOpen(true);
-  };
+    setIsSheetOpen(true)
+  }
 
-  const currentScenario = planData?.scenarios?.[scenarioIndex];
-  const scenarioParams = currentScenario?.scenarioParameters;
+  const currentScenario = planData?.scenarios?.[scenarioIndex]
+  const scenarioParams = currentScenario?.scenarioParameters
 
   // Calculate median outcome at the last year
-  const medianPath = currentScenario?.scenarioResult?.percentilePath?.median;
-  const lastYearMedian = medianPath?.[medianPath.length - 1]?.value || 0;
+  const medianPath = currentScenario?.scenarioResult?.percentilePath?.median
+  const lastYearMedian = medianPath?.[medianPath.length - 1]?.value || 0
 
   // Calculate 5th and 95th percentile range
   const fifthPercentilePath =
-    currentScenario?.scenarioResult?.percentilePath?.fifthPercentile;
+    currentScenario?.scenarioResult?.percentilePath?.fifthPercentile
   const ninetyFifthPercentilePath =
-    currentScenario?.scenarioResult?.percentilePath?.ninetyFifthPercentile;
+    currentScenario?.scenarioResult?.percentilePath?.ninetyFifthPercentile
   const lastYear5th =
-    fifthPercentilePath?.[fifthPercentilePath.length - 1]?.value || 0;
+    fifthPercentilePath?.[fifthPercentilePath.length - 1]?.value || 0
   const lastYear95th =
     ninetyFifthPercentilePath?.[ninetyFifthPercentilePath.length - 1]?.value ||
-    0;
+    0
 
   const formatCurrency = (value: any) => {
     // Handle very large numbers and scientific notation properly
-    if (value >= 1e15) return `NPR ${(value / 1e15).toFixed(2)} Quadrillion`;
-    if (value >= 1e12) return `NPR ${(value / 1e12).toFixed(2)} Trillion`;
-    if (value >= 1e9) return `NPR ${(value / 1e9).toFixed(2)} Billion`;
-    if (value >= 1e7) return `NPR ${(value / 1e7).toFixed(2)} Crore`;
-    if (value >= 1e5) return `NPR ${(value / 1e5).toFixed(2)} Lakh`;
-    if (value >= 1e3) return `NPR ${(value / 1e3).toFixed(0)}K`;
-    return `NPR ${Math.round(value).toLocaleString()}`;
-  };
+    if (value >= 1e15) return `NPR ${(value / 1e15).toFixed(2)} Quadrillion`
+    if (value >= 1e12) return `NPR ${(value / 1e12).toFixed(2)} Trillion`
+    if (value >= 1e9) return `NPR ${(value / 1e9).toFixed(2)} Billion`
+    if (value >= 1e7) return `NPR ${(value / 1e7).toFixed(2)} Crore`
+    if (value >= 1e5) return `NPR ${(value / 1e5).toFixed(2)} Lakh`
+    if (value >= 1e3) return `NPR ${(value / 1e3).toFixed(0)}K`
+    return `NPR ${Math.round(value).toLocaleString()}`
+  }
 
   useEffect(() => {
-    const birth = parseInt(localStorage.getItem("birthYear") || "");
-    const lastYear = medianPath?.[medianPath.length - 1]?.year;
+    const birth = parseInt(localStorage.getItem("birthYear") || "")
+    const lastYear = medianPath?.[medianPath.length - 1]?.year
     if (birth && lastYear) {
-      setUserAge(lastYear - birth);
+      setUserAge(lastYear - birth)
     }
-  }, [medianPath]);
+  }, [medianPath])
 
   return (
     <div className="space-y-6">
@@ -64,9 +69,7 @@ export default function RightPanel({
             {medianPath?.[medianPath.length - 1]?.year || "N/A"}
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            {lastYearMedian > 0
-              ? `Age: ${userAge}`
-              : "N/A"}
+            {lastYearMedian > 0 ? `Age: ${userAge}` : "N/A"}
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -165,19 +168,40 @@ export default function RightPanel({
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm">Conservative</span>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <span className="text-sm">Conservative</span>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Low risk, stable returns</p>
+                      </TooltipContent>
+                    </Tooltip>
                     <Badge variant="outline" className="text-xs">
                       {scenarioParams.riskProfile.conservativePercent}%
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-sm">Moderate</span>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <span className="text-sm">Moderate</span>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Balanced risk and return</p>
+                      </TooltipContent>
+                    </Tooltip>
                     <Badge variant="outline" className="text-xs">
                       {scenarioParams.riskProfile.moderatePercent}%
                     </Badge>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-sm">Aggressive</span>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <span className="text-sm">Aggressive</span>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>High risk, high potential returns</p>
+                      </TooltipContent>
+                    </Tooltip>
                     <Badge variant="outline" className="text-xs">
                       {scenarioParams.riskProfile.aggressivePercent}%
                     </Badge>
@@ -204,5 +228,5 @@ export default function RightPanel({
         onAnalysisComplete={onAnalysisComplete}
       />
     </div>
-  );
+  )
 }
