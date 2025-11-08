@@ -664,7 +664,7 @@ const handleSaveScenario = async() => {
               </div>
 
               {/* Overall Success Rate */}
-              {currentScenario?.scenarioResult?.goalsSuccess && (
+              {/* {currentScenario?.scenarioResult?.goalsSuccess && (
                 <>
                   <div className="flex justify-between items-center">
                     <span className="font-medium text-foreground">
@@ -683,7 +683,7 @@ const handleSaveScenario = async() => {
 
                   <div className="border border-dashed"></div>
                 </>
-              )}
+              )} */}
 
               {/* Note */}
               <div className="text-[13px] text-[#382B04] bg-[#B1880B12] border border-[#B1880B] p-3 rounded-lg">
