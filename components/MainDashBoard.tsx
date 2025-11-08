@@ -18,6 +18,15 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "./ui/alert-dialog"
 import { Plus } from "lucide-react";
 import RightPanel from "./RightPanel";
 import { useState, useEffect } from "react";
@@ -85,6 +94,7 @@ function MainDashBoard() {
     planTitle?: string;
     createdAt?: string;
     scenarios?: Scenario[];
+    planDescription?: string;
   };
 
   const [planData, setPlanData] = useState<PlanData | null>(null);
@@ -93,6 +103,7 @@ function MainDashBoard() {
   const [tempAnalysisResult, setTempAnalysisResult] = useState<any>(null);
   const [showSaveButton, setShowSaveButton] = useState(false);
   const [isLoading, setIsLoading] = useState(true); // Add loading state
+  const [showPlanDescription, isShowPlanDescription] = useState(false);
 
   useEffect(() => {
     // Get plan ID from localStorage
@@ -357,7 +368,36 @@ const handleSaveScenario = async() => {
               {planData?.createdAt &&
                 format(planData.createdAt, "MMM dd, yyyy")}
             </span>
+            <Button
+              className="bg-gray-500 hover:bg-gray-700 cursor-pointer"
+              onClick={() => {
+                isShowPlanDescription(true)
+              }}
+            >
+              Show Plan Description
+            </Button>
           </div>
+          <AlertDialog
+            open={showPlanDescription}
+            onOpenChange={isShowPlanDescription}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Plan Description</AlertDialogTitle>
+                <AlertDialogDescription>
+                  <p>{planData?.planDescription || "No Plan Description yet"}</p>
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel
+                  onClick={() => isShowPlanDescription(false)}
+                  className="bg-green-500 hover:bg-green-600"
+                >
+                  Done
+                </AlertDialogCancel>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <div className="flex items-center gap-3">
             {showSaveButton && (
               <Button
@@ -395,7 +435,8 @@ const handleSaveScenario = async() => {
           <DialogHeader>
             <DialogTitle>Save Scenario</DialogTitle>
             <DialogDescription>
-              Enter the details for your scenario. Click submit when you're done.
+              Enter the details for your scenario. Click submit when you're
+              done.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -423,9 +464,9 @@ const handleSaveScenario = async() => {
             <Button
               variant="outline"
               onClick={() => {
-                setShowSaveDialog(false);
-                setScenarioTitle("Default Title");
-                setScenarioDescription("");
+                setShowSaveDialog(false)
+                setScenarioTitle("Default Title")
+                setScenarioDescription("")
               }}
             >
               Cancel
@@ -615,7 +656,7 @@ const handleSaveScenario = async() => {
               <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-1">
                 {currentScenario?.scenarioResult?.goalsSuccess?.map(
                   (goal, index) => {
-                    const status = getGoalStatus(goal.probabilityOfSuccess);
+                    const status = getGoalStatus(goal.probabilityOfSuccess)
                     return (
                       <Card
                         key={index}
@@ -658,7 +699,7 @@ const handleSaveScenario = async() => {
                           </div>
                         </CardContent>
                       </Card>
-                    );
+                    )
                   }
                 )}
               </div>
@@ -710,7 +751,7 @@ const handleSaveScenario = async() => {
         onOpenChange={setIsCreatePlanOpen}
       />
     </div>
-  );
+  )
 }
 
 export default MainDashBoard;

@@ -20,7 +20,7 @@ const SettingPage = () => {
       <AppSidebar />
       <div className="min-h-screen flex w-full bg-white">
         <main className="flex-1 flex">
-          <div className="flex-1 p-6">
+          <div className="w-full">
             <Settings />
           </div>
         </main>
