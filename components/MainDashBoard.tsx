@@ -128,6 +128,21 @@ function MainDashBoard() {
           setPlanData(response.data);
           // console.log("Fetched plan data:", response.data);
 
+          // Update localStorage with fresh plan data including engineParameters
+          try {
+            localStorage.setItem("selectedPlanData", JSON.stringify(response.data));
+            // Log engineParameters from first scenario for verification
+            if (response.data.scenarios && response.data.scenarios.length > 0) {
+              const firstScenario = response.data.scenarios[0];
+              if (firstScenario.engineParameters) {
+                console.log("=== Plan Data Loaded ===");
+                console.log("First Scenario Engine Parameters:", JSON.stringify(firstScenario.engineParameters, null, 2));
+              }
+            }
+          } catch (error) {
+            console.error("Error updating localStorage:", error);
+          }
+
           // Process chart data for the first scenario by default
           if (response.data.scenarios && response.data.scenarios.length > 0) {
             processChartData(response.data.scenarios[0]);
