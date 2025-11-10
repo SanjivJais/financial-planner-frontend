@@ -733,12 +733,102 @@ function MainDashBoard() {
             </CardContent>
           </Card>
         </div>
-        <div className="col-span-4">
+        <div className="col-span-4 space-y-6">
           <RightPanel
             planData={planData}
             scenarioIndex={selectedScenarioIndex}
             onAnalysisComplete={handleAnalysisComplete}
           />
+          
+          {/* Financial Instruments Info Card */}
+          <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-200">
+            <CardHeader>
+              <CardTitle className="text-lg font-bold flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                Financial Instruments by Risk Category
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Conservative Section */}
+              <div className="bg-green-50 border-l-4 border-green-500 rounded-r-lg p-4 space-y-2">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                  <h4 className="font-semibold text-green-800">Conservative</h4>
+                  <span className="text-xs text-green-600 bg-green-100 px-2 py-0.5 rounded-full">
+                    Low Risk, Low Return
+                  </span>
+                </div>
+                <ul className="space-y-1.5 text-sm text-green-700">
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                    Savings Account
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                    Fixed Deposit (FD)
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                    Government Bonds
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                    Citizen Saving Bonds
+                  </li>
+                </ul>
+              </div>
+
+              {/* Moderate Section */}
+              <div className="bg-yellow-50 border-l-4 border-yellow-500 rounded-r-lg p-4 space-y-2">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                  <h4 className="font-semibold text-yellow-800">Moderate</h4>
+                  <span className="text-xs text-yellow-600 bg-yellow-100 px-2 py-0.5 rounded-full">
+                    Medium Risk, Balanced Return
+                  </span>
+                </div>
+                <ul className="space-y-1.5 text-sm text-yellow-700">
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-yellow-500"></span>
+                    Employees Provident Fund (EPF)
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-yellow-500"></span>
+                    Citizen Investment Trust (CIT)
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-yellow-500"></span>
+                    Mutual Funds
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-yellow-500"></span>
+                    Gold / Precious Metals
+                  </li>
+                </ul>
+              </div>
+
+              {/* Aggressive Section */}
+              <div className="bg-red-50 border-l-4 border-red-500 rounded-r-lg p-4 space-y-2">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                  <h4 className="font-semibold text-red-800">Aggressive</h4>
+                  <span className="text-xs text-red-600 bg-red-100 px-2 py-0.5 rounded-full">
+                    High Risk, High Return
+                  </span>
+                </div>
+                <ul className="space-y-1.5 text-sm text-red-700">
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                    NEPSE Stocks
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                    Real Estate
+                  </li>
+                </ul>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
       {/* Create Plan Dialog */}
