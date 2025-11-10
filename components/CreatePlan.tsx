@@ -17,7 +17,7 @@ import { Slider } from "@/components/ui/slider";
 import {
   Target,
   Calendar,
-  DollarSign,
+  IndianRupee as DollarSign,
   Wallet,
   TrendingUp,
   Plus,
@@ -100,9 +100,32 @@ const CreatePlanDialog = ({
     setFinancialData({ ...financialData, [field]: value });
   };
 
-  const updateRiskProfile = (field: keyof RiskProfile, value: number) => {
-    setRiskProfile({ ...riskProfile, [field]: value });
-  };
+const updateRiskProfile = (field: keyof RiskProfile, value: number) => {
+  let newRiskProfile = { ...riskProfile, [field]: value };
+
+  // Auto-adjust other percentages to maintain 100% total
+  if (field === "conservative") {
+    const remaining = 100 - value;
+    newRiskProfile.moderate = Math.min(newRiskProfile.moderate, remaining);
+    newRiskProfile.aggressive = remaining - newRiskProfile.moderate;
+  } else if (field === "moderate") {
+    const remaining = 100 - value;
+    newRiskProfile.conservative = Math.min(
+      newRiskProfile.conservative,
+      remaining
+    );
+    newRiskProfile.aggressive = remaining - newRiskProfile.conservative;
+  } else if (field === "aggressive") {
+    const remaining = 100 - value;
+    newRiskProfile.conservative = Math.min(
+      newRiskProfile.conservative,
+      remaining
+    );
+    newRiskProfile.moderate = remaining - newRiskProfile.conservative;
+  }
+
+  setRiskProfile(newRiskProfile);
+};
 
   const getTotalPercentage = () => {
     return (
@@ -190,21 +213,14 @@ const CreatePlanDialog = ({
     const formattedData = formatDataForAPI();
 
     // Validate the formatted data using Zod schema
-    try {
-      financialPlanSchema.parse(formattedData);
-    } catch (error) {
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "errors" in error &&
-        Array.isArray((error as any).errors)
-      ) {
-        // Show the first validation error
-        const firstError = (error as any).errors[0];
-        toast.error(firstError.message || "Validation failed");
-      } else {
-        toast.error("Please check your input data and try again.");
-      }
+    const validationResult = financialPlanSchema.safeParse(formattedData);
+
+    if (!validationResult.success) {
+      // Get the first error from Zod validation
+      const firstError = validationResult.error.issues[0];
+      const errorMessage = firstError.message;
+      toast.error(errorMessage);
+      setIsLoading(false);
       return;
     }
     try {
