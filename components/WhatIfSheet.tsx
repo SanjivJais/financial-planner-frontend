@@ -60,9 +60,9 @@ export default function WhatIfSheet({
         currentSavings: params?.currentSavings || 0,
         monthlyNewInvestment: params?.monthlyNewInvestment || 0,
         yearlyIncreaseInInvestment: params?.yearlyIncreaseInInvestment || 0,
-        conservativePercent: params?.riskProfile?.conservativePercent || 30,
-        moderatePercent: params?.riskProfile?.moderatePercent || 50,
-        aggressivePercent: params?.riskProfile?.aggressivePercent || 20,
+        conservativePercent: params?.riskProfile?.conservativePercent ?? 30,
+        moderatePercent: params?.riskProfile?.moderatePercent ?? 50,
+        aggressivePercent: params?.riskProfile?.aggressivePercent ?? 20,
       });
       // setIsDirty(false);
       try {
