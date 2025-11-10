@@ -1,23 +1,39 @@
 // lib/validations/financial-plan.ts
 import { z } from "zod"
 
+// Preprocessing function to remove commas and convert to number
+const preprocessNumber = z.preprocess((val) => {
+  if (typeof val === "string") {
+    return Number(val.replace(/,/g, ""));
+  }
+  return val;
+}, z.number());
+
 // Goal validation schema
 const goalSchema = z.object({
   goalName: z
     .string()
-    .min(1, "Goal name is required")
-    .max(100, "Goal name must be less than 100 characters")
     .trim(),
-  targetAmountCurrentValue: z
+  targetAmountCurrentValue: z.preprocess((val) => {
+    if (typeof val === "string") {
+      return Number(val.replace(/,/g, ""));
+    }
+    return val;
+  }, z
     .number()
     .min(1, "Target amount must be greater than 0")
     .max(1000000000, "Target amount is too large")
-    .int("Target amount must be a whole number"),
-  targetYear: z
+    .int("Target amount must be a whole number")),
+  targetYear: z.preprocess((val) => {
+    if (typeof val === "string") {
+      return Number(val.replace(/,/g, ""));
+    }
+    return val;
+  }, z
     .number()
-    .min(new Date().getFullYear(), "Target year cannot be in the past")
-    .max(new Date().getFullYear() + 50, "Target year is too far in the future")
-    .int("Target year must be a whole number")
+    .min(new Date().getFullYear(), "Target year cannot be in the past or negative")
+    .max(new Date().getFullYear() + 70, "Target year is too far in the future")
+    .int("Target year must be a whole number"))
 })
 
 // Risk profile validation schema
@@ -44,21 +60,36 @@ const riskProfileSchema = z.object({
 
 // Scenario parameters validation schema
 const scenarioParametersSchema = z.object({
-  currentSavings: z
+  currentSavings: z.preprocess((val) => {
+    if (typeof val === "string") {
+      return Number(val.replace(/,/g, ""));
+    }
+    return val;
+  }, z
     .number()
     .min(0, "Current savings cannot be negative")
     .max(1000000000, "Current savings amount is too large")
-    .int("Current savings must be a whole number"),
-  monthlyNewInvestment: z
+    .int("Current savings must be a whole number")),
+  monthlyNewInvestment: z.preprocess((val) => {
+    if (typeof val === "string") {
+      return Number(val.replace(/,/g, ""));
+    }
+    return val;
+  }, z
     .number()
     .min(0, "Monthly investment cannot be negative")
     .max(10000000, "Monthly investment amount is too large")
-    .int("Monthly investment must be a whole number"),
-  yearlyIncreaseInInvestment: z
+    .int("Monthly investment must be a whole number")),
+  yearlyIncreaseInInvestment: z.preprocess((val) => {
+    if (typeof val === "string") {
+      return Number(val.replace(/,/g, ""));
+    }
+    return val;
+  }, z
     .number()
     .min(0, "Yearly increase cannot be negative")
     .max(100, "Yearly increase cannot exceed 100%")
-    .int("Yearly increase must be a whole number"),
+    .int("Yearly increase must be a whole number")),
   riskProfile: riskProfileSchema
 })
 
@@ -77,11 +108,16 @@ export const financialPlanSchema = z.object({
     .string()
     .max(1000, "Plan description must be less than 1000 characters")
     .trim(),
-  birthYear: z
+  birthYear: z.preprocess((val) => {
+    if (typeof val === "string") {
+      return Number(val.replace(/,/g, ""));
+    }
+    return val;
+  }, z
     .number()
     .min(1900, "Birth year is too early")
     .max(new Date().getFullYear() - 18, "Must be at least 18 years old")
-    .int("Birth year must be a whole number"),
+    .int("Birth year must be a whole number")),
   goals: z
     .array(goalSchema)
     .min(1, "At least one goal is required")

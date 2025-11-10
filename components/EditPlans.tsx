@@ -79,7 +79,7 @@ const EditPlanSheet = ({
 
   // Pre-populate form when initialData changes
   useEffect(() => {
-    if (initialData) {
+    if (initialData && open) {
       setPlanTitle(initialData.planTitle || "")
       setPlanDescription(initialData.planDescription || "")
 
@@ -105,17 +105,44 @@ const EditPlanSheet = ({
           expectedAnnualIncrease: params.yearlyIncreaseInInvestment?.toString() || "",
         })
 
-        // Pre-populate risk profile
+        // Pre-populate risk profile with proper number conversion
         if (params.riskProfile) {
           setRiskProfile({
-            conservative: params.riskProfile.conservativePercent || 30,
-            moderate: params.riskProfile.moderatePercent || 50,
-            aggressive: params.riskProfile.aggressivePercent || 20,
+            conservative: Number(params.riskProfile.conservativePercent) || 0,
+            moderate: Number(params.riskProfile.moderatePercent) || 0,
+            aggressive: Number(params.riskProfile.aggressivePercent) || 0,
           })
         }
       }
     }
-  }, [initialData])
+  }, [initialData, open])
+
+  // Add this useEffect after your existing useEffect
+  useEffect(() => {
+    // Reset form when sheet closes
+    if (!open) {
+      setPlanTitle("")
+      setPlanDescription("")
+      setGoals([{ name: "", targetAmount: "", targetYear: "" }])
+      setFinancialData({
+        currentSavings: "",
+        monthlyInvestment: "",
+        expectedAnnualIncrease: "",
+      })
+      setRiskProfile({
+        conservative: 30,
+        moderate: 50,
+        aggressive: 20,
+      })
+    }
+  }, [open])
+
+  // Add this useEffect to debug
+  useEffect(() => {
+    console.log("Risk Profile State:", riskProfile)
+    console.log("Total Percentage:", getTotalPercentage())
+    console.log("Is Valid:", isValidRiskProfile())
+  }, [riskProfile])
 
   const addGoal = () => {
     setGoals([...goals, { name: "", targetAmount: "", targetYear: "" }])
@@ -143,14 +170,21 @@ const EditPlanSheet = ({
   }
 
   const getTotalPercentage = () => {
-    return (
-      riskProfile.conservative + riskProfile.moderate + riskProfile.aggressive
-    )
+    const conservative = Number(riskProfile.conservative) || 0
+    const moderate = Number(riskProfile.moderate) || 0
+    const aggressive = Number(riskProfile.aggressive) || 0
+    return conservative + moderate + aggressive
   }
 
   const isValidRiskProfile = () => {
-    return getTotalPercentage() <= 100
+    const total = getTotalPercentage()
+    // Add a check to ensure values are numbers
+    if (isNaN(total)) {
+      return false
+    }
+    return total <= 100
   }
+
 
   const formatDataForAPI = () => {
     const userId = localStorage.getItem("userId") || ""
