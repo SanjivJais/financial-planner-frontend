@@ -159,18 +159,30 @@ export default function WhatIfSheet({
       }
 
       const planData = JSON.parse(storedPlanData);
-      const originalScenario = planData.scenarios?.[0];
-
-      if (!originalScenario) {
-        throw new Error("No original scenario found");
-      }
-
-      // Extract goals from the original scenario
+      
+      // Extract goals from the plan
       const goals = planData.goals || [];
 
-      // Extract engine parameters from original scenario or use defaults
-      const engineParams =
-        originalScenario.engineParameters || defaultEngineParameters;
+      // Extract engine parameters from the first scenario that has them
+      // Try to find engineParameters in any scenario, starting with the first one
+      let engineParams = null;
+      let foundEngineParams = false;
+      
+      if (planData.scenarios && planData.scenarios.length > 0) {        
+        // Look for engineParameters in scenarios, starting from the first one
+        for (const scenario of planData.scenarios) {
+          if (scenario.scenarioParameters.engineParameter) {
+            engineParams = scenario.scenarioParameters.engineParameter;
+            foundEngineParams = true;
+            break;
+          }
+        }
+      }
+      
+      // Fallback: Check if engineParameters exist at plan level (unlikely but safe)
+      if (!foundEngineParams && planData.engineParameters) {
+        engineParams = planData.engineParameters;
+      }
 
       // Get birth year from localStorage or use default
       const birthYear = parseInt(localStorage.getItem("birthYear") || "2004");
@@ -190,6 +202,13 @@ export default function WhatIfSheet({
         },
         engineParameters: engineParams,
       };
+
+      // Log the payload to verify engineParameters
+      // console.log("=== New Scenario Payload ===");
+      // console.log("Engine Parameters:", JSON.stringify(engineParams, null, 2));
+      // console.log("Full Payload:", JSON.stringify(payload, null, 2));
+      // console.log("Plan data in what-if sheet:", planData);
+      
 
       const res = await fetch("/api/run-scenario", {
         method: "POST",
